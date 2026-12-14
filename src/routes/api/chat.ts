@@ -9,7 +9,7 @@ import {
 } from "@/lib/ml/mock-services";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { createLLMService } from "@/lib/ai/llm.server";
-import { getLovableAiGatewayRunId } from "@/lib/ai/run-id";
+import { getGatewayRunId } from "@/lib/ai/run-id";
 import { createMemoryService } from "@/lib/ai/memory.server";
 
 export const Route = createFileRoute("/api/chat")({
@@ -19,8 +19,11 @@ export const Route = createFileRoute("/api/chat")({
         const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
         if (!token) return json({ error: "Not signed in" }, 401);
 
-        const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-        const supabase = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+        const url = process.env["SUPABASE_URL"] || process.env["VITE_SUPABASE_URL"];
+        const key =
+          process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+        if (!url || !key) return json({ error: "Server configuration error" }, 500);
+        const supabase = createClient<Database>(url, key, {
           auth: { persistSession: false, autoRefreshToken: false },
           global: {
             fetch: (input, init) => {
@@ -63,7 +66,9 @@ export const Route = createFileRoute("/api/chat")({
           await Promise.all([
             supabase
               .from("profiles")
-              .select("display_name, communication_style, memory_enabled, store_conversations, interaction_priorities, interaction_notes")
+              .select(
+                "display_name, communication_style, memory_enabled, store_conversations, interaction_priorities, interaction_notes",
+              )
               .eq("id", user.id)
               .maybeSingle(),
             supabase
@@ -167,7 +172,7 @@ export const Route = createFileRoute("/api/chat")({
           interactionNotes: profile?.interaction_notes ?? null,
         });
 
-        const llm = createLLMService(getLovableAiGatewayRunId(request));
+        const llm = createLLMService(getGatewayRunId(request));
         let replyStream: ReadableStream<string>;
         try {
           replyStream = await llm.streamReply({
@@ -238,7 +243,7 @@ export const Route = createFileRoute("/api/chat")({
                 if (memoryEnabled) {
                   try {
                     const { candidates } = await createMemoryService(
-                      getLovableAiGatewayRunId(request),
+                      getGatewayRunId(request),
                     ).propose({ text: content, assistantReply: full, existing: memories ?? [] });
                     if (candidates.length) {
                       const { error: memoryError } = await supabase.from("memories").insert(

@@ -23,12 +23,12 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/app/timeline")({
   head: () => ({
     meta: [
-      { title: "Timeline — Emotionala Ai" },
+      { title: "Timeline — EmotionalA.ai" },
       {
         name: "description",
         content: "Emotional patterns and recent trends estimated from your own conversations.",
       },
-      { property: "og:title", content: "Timeline — Emotionala Ai" },
+      { property: "og:title", content: "Timeline — EmotionalA.ai" },
       {
         property: "og:description",
         content: "Emotional patterns and recent trends estimated from your own conversations.",
@@ -137,7 +137,10 @@ function TimelinePage() {
           <h2 className="text-sm font-medium text-foreground">Conversation signals</h2>
           <div className="flex flex-wrap gap-3">
             {SIGNAL_KEYS.map((key) => (
-              <span key={key} className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <span
+                key={key}
+                className="flex items-center gap-1.5 text-[11px] text-muted-foreground"
+              >
                 <span
                   className="size-2 rounded-full"
                   style={{ backgroundColor: SIGNAL_META[key].color }}

@@ -1,4 +1,4 @@
-# Emotionala Ai — build roadmap
+# EmotionalA.ai — build roadmap
 
 - [x] Database schema
 - [x] Auth: email/password + Google, /auth route, _authenticated gate

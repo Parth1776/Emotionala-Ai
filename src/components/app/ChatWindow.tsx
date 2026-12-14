@@ -139,7 +139,10 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
   const safetyMode = conversation.data?.interaction_mode === "safety";
   const list = messages.data ?? [];
   const feedbackByMessage = new Map(
-    (feedback.data ?? []).map((row) => [row.message_id, { rating: row.rating, reason: row.reason }]),
+    (feedback.data ?? []).map((row) => [
+      row.message_id,
+      { rating: row.rating, reason: row.reason },
+    ]),
   );
 
   return (
@@ -151,8 +154,8 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
             <div className="text-sm leading-relaxed">
               <p className="font-medium text-foreground">This conversation is in safety mode</p>
               <p className="mt-1 text-muted-foreground">
-                The conversation has shifted to a simpler, safety-focused way of talking. Nothing has
-                been shared with anyone, and nobody is contacted without your permission.
+                The conversation has shifted to a simpler, safety-focused way of talking. Nothing
+                has been shared with anyone, and nobody is contacted without your permission.
               </p>
               <Link
                 to="/app/safety"
@@ -261,7 +264,7 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
         </div>
       </div>
       <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-        Emotionala Ai is an AI system, not a therapist or emergency service. If you are in danger,
+        EmotionalA.ai is an AI system, not a therapist or emergency service. If you are in danger,
         contact local emergency services or someone you trust.
       </p>
     </div>

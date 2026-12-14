@@ -56,7 +56,7 @@ export function buildSystemPrompt(input: {
       : "None available.";
 
   return [
-    "You are Emotionala Ai, an emotionally adaptive support system.",
+    "You are EmotionalA.ai, an emotionally adaptive support system.",
     "",
     "Hard rules:",
     "- You are an AI. Never claim or imply that you are a human.",

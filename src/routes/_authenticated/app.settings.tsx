@@ -26,12 +26,12 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/app/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — Emotionala Ai" },
+      { title: "Settings — EmotionalA.ai" },
       {
         name: "description",
         content: "Account, privacy, personalisation, safety, and data controls.",
       },
-      { property: "og:title", content: "Settings — Emotionala Ai" },
+      { property: "og:title", content: "Settings — EmotionalA.ai" },
       {
         property: "og:description",
         content: "Account, privacy, personalisation, safety, and data controls.",
@@ -83,9 +83,12 @@ function SettingsPage() {
       const { error } = await supabase.from("profiles").update(patch).eq("id", user.id);
       if (error) throw error;
       const consentKeys = Object.keys(patch).filter((key) =>
-        ["analytics_enabled", "model_improvement_enabled", "store_conversations", "memory_enabled"].includes(
-          key,
-        ),
+        [
+          "analytics_enabled",
+          "model_improvement_enabled",
+          "store_conversations",
+          "memory_enabled",
+        ].includes(key),
       );
       if (consentKeys.length) {
         await supabase.from("consent_records").insert(
@@ -100,6 +103,8 @@ function SettingsPage() {
     onSuccess: () => {
       toast.success("Saved.");
       queryClient.invalidateQueries({ queryKey: ["profile"] });
+      queryClient.invalidateQueries({ queryKey: ["profile-name"] });
+      queryClient.invalidateQueries({ queryKey: ["personalization"] });
     },
     onError: () => toast.error("Could not save that."),
   });

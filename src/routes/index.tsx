@@ -9,20 +9,20 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Emotionala Ai — AI that understands the conversation behind the conversation" },
+      { title: "EmotionalA.ai — Emotionally adaptive AI conversational platform" },
       {
         name: "description",
         content:
-          "An emotionally adaptive AI designed to understand context, recognize emotional patterns over time, and adapt how it interacts with you.",
+          "Emotionally adaptive AI conversational platform designed to understand context, recognize emotional patterns over time, and adapt how it interacts with you.",
       },
       {
         property: "og:title",
-        content: "Emotionala Ai — AI that understands the conversation behind the conversation",
+        content: "EmotionalA.ai — Emotionally adaptive AI conversational platform",
       },
       {
         property: "og:description",
         content:
-          "An emotionally adaptive AI designed to understand context, recognize emotional patterns over time, and adapt how it interacts with you.",
+          "Emotionally adaptive AI conversational platform designed to understand context, recognize emotional patterns over time, and adapt how it interacts with you.",
       },
     ],
   }),
@@ -84,12 +84,7 @@ function Landing() {
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="w-full rounded-full sm:w-auto"
-              >
+              <Button asChild size="lg" variant="outline" className="w-full rounded-full sm:w-auto">
                 <Link to="/how-it-works">How it works</Link>
               </Button>
             </div>

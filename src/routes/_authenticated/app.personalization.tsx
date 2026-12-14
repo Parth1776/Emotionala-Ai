@@ -13,10 +13,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/app/personalization")({
   head: () => ({
     meta: [
-      { title: "Personalization — Emotionala Ai" },
-      { name: "description", content: "Choose how Emotionala Ai talks with you." },
-      { property: "og:title", content: "Personalization — Emotionala Ai" },
-      { property: "og:description", content: "Choose how Emotionala Ai talks with you." },
+      { title: "Personalization — EmotionalA.ai" },
+      { name: "description", content: "Choose how EmotionalA.ai talks with you." },
+      { property: "og:title", content: "Personalization — EmotionalA.ai" },
+      { property: "og:description", content: "Choose how EmotionalA.ai talks with you." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -67,6 +67,7 @@ function PersonalizationPage() {
     onSuccess: () => {
       toast.success("Preferences saved.");
       queryClient.invalidateQueries({ queryKey: ["personalization"] });
+      queryClient.invalidateQueries({ queryKey: ["profile"] });
     },
     onError: () => toast.error("Could not save your preferences."),
   });
@@ -75,12 +76,14 @@ function PersonalizationPage() {
     <div className="mx-auto max-w-2xl space-y-8">
       <PageIntro
         eyebrow="Personalization"
-        title="How Emotionala Ai talks with you"
+        title="How EmotionalA.ai talks with you"
         description="These preferences shape every reply. Change them whenever you like."
       />
 
       <section className="panel space-y-4 p-6">
-        <h2 className="text-sm font-medium text-foreground">How should Emotionala Ai talk to you?</h2>
+        <h2 className="text-sm font-medium text-foreground">
+          How should EmotionalA.ai talk to you?
+        </h2>
         <div role="radiogroup" className="grid gap-2 sm:grid-cols-2">
           {COMMUNICATION_STYLES.map((option) => (
             <button
@@ -104,7 +107,9 @@ function PersonalizationPage() {
       </section>
 
       <section className="panel space-y-4 p-6">
-        <h2 className="text-sm font-medium text-foreground">What should Emotionala Ai prioritize?</h2>
+        <h2 className="text-sm font-medium text-foreground">
+          What should EmotionalA.ai prioritize?
+        </h2>
         <div className="space-y-3">
           {INTERACTION_PRIORITIES.map((option) => (
             <label key={option.value} className="flex items-center gap-3 text-sm text-foreground">
@@ -126,7 +131,7 @@ function PersonalizationPage() {
 
       <section className="panel space-y-3 p-6">
         <h2 className="text-sm font-medium text-foreground">
-          Anything else you'd like Emotionala Ai to know about how you want to interact?
+          Anything else you'd like EmotionalA.ai to know about how you want to interact?
         </h2>
         <Textarea
           value={notes}

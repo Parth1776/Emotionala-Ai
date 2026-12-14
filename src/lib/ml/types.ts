@@ -8,12 +8,7 @@
  */
 
 export type SignalKey =
-  | "stress"
-  | "anxiety"
-  | "sadness"
-  | "frustration"
-  | "loneliness"
-  | "positive_engagement";
+  "stress" | "anxiety" | "sadness" | "frustration" | "loneliness" | "positive_engagement";
 
 export type SignalScores = Partial<Record<SignalKey, number>>;
 
@@ -24,13 +19,7 @@ export interface EmotionEstimate {
 }
 
 export interface IntentEstimate {
-  intent:
-    | "vent"
-    | "seek_advice"
-    | "seek_information"
-    | "reflect"
-    | "share_good_news"
-    | "unclear";
+  intent: "vent" | "seek_advice" | "seek_information" | "reflect" | "share_good_news" | "unclear";
   confidence: number;
 }
 
@@ -81,7 +70,10 @@ export interface ServiceProvenance {
 }
 
 export interface EmotionService {
-  estimate(input: { text: string; history?: string[] }): Promise<EmotionEstimate & ServiceProvenance>;
+  estimate(input: {
+    text: string;
+    history?: string[];
+  }): Promise<EmotionEstimate & ServiceProvenance>;
 }
 
 export interface IntentService {
@@ -89,7 +81,10 @@ export interface IntentService {
 }
 
 export interface RiskService {
-  assess(input: { text: string; emotion: EmotionEstimate }): Promise<RiskEstimate & ServiceProvenance>;
+  assess(input: {
+    text: string;
+    emotion: EmotionEstimate;
+  }): Promise<RiskEstimate & ServiceProvenance>;
 }
 
 export interface TrajectoryService {

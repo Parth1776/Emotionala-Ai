@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,13 +12,13 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Emotionala Ai" },
+      { title: "Sign in — EmotionalA.ai" },
       {
         name: "description",
         content:
           "Create an account or sign in to continue a private, emotionally adaptive conversation.",
       },
-      { property: "og:title", content: "Sign in — Emotionala Ai" },
+      { property: "og:title", content: "Sign in — EmotionalA.ai" },
       {
         property: "og:description",
         content:
@@ -76,16 +75,16 @@ function AuthPage() {
 
   async function handleGoogle() {
     setBusy(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth`,
+      },
     });
-    if (result.error) {
+    if (error) {
       setBusy(false);
-      toast.error("Google sign-in didn't complete. Please try again.");
-      return;
+      toast.error(error.message || "Google sign-in didn't complete. Please try again.");
     }
-    if (result.redirected) return;
-    navigate({ to: "/app/chat" });
   }
 
   return (
@@ -172,7 +171,7 @@ function AuthPage() {
             </button>
           </p>
           <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground">
-            Emotionala Ai is not a medical device, therapist, or emergency service.
+            EmotionalA.ai is not a medical device, therapist, or emergency service.
           </p>
         </div>
       </main>

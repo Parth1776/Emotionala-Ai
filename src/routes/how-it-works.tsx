@@ -7,17 +7,17 @@ import { Badge } from "@/components/ui/badge";
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
     meta: [
-      { title: "How it works — Emotionala Ai" },
+      { title: "How it works — EmotionalA.ai" },
       {
         name: "description",
         content:
-          "How Emotionala Ai estimates emotional context, adapts its interaction strategy, and keeps safety and memory under your control.",
+          "How EmotionalA.ai estimates emotional context, adapts its interaction strategy, and keeps safety and memory under your control.",
       },
-      { property: "og:title", content: "How it works — Emotionala Ai" },
+      { property: "og:title", content: "How it works — EmotionalA.ai" },
       {
         property: "og:description",
         content:
-          "How Emotionala Ai estimates emotional context, adapts its interaction strategy, and keeps safety and memory under your control.",
+          "How EmotionalA.ai estimates emotional context, adapts its interaction strategy, and keeps safety and memory under your control.",
       },
     ],
   }),
@@ -63,7 +63,7 @@ function HowItWorks() {
             Understanding first, then response.
           </h1>
           <p className="mt-6 text-base leading-relaxed text-muted-foreground">
-            Emotionala Ai is built as a set of separate components rather than one general-purpose
+            EmotionalA.ai is built as a set of separate components rather than one general-purpose
             model. Emotion understanding, intent detection, distress detection, trajectory analysis
             and interaction strategy are distinct parts of the system.
           </p>

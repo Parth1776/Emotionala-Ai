@@ -8,32 +8,25 @@
  */
 
 import type { LLMService } from "@/lib/ml/types";
-import { createLovableAiGatewayRunIdFetch } from "./run-id";
-
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/responses";
-const MODEL = "openai/gpt-6-astra";
+import { resolveResponsesProvider } from "./gateway.server";
 
 export function createLLMService(runId?: string): LLMService {
   return {
     async streamReply({ systemPrompt, messages, signal }) {
-      const apiKey = process.env["LOVABLE_API_KEY"];
-      if (!apiKey) throw new Error("LOVABLE_API_KEY is not configured");
+      const provider = resolveResponsesProvider(runId);
+      if (!provider) {
+        throw new Error("AI provider API key is not configured (set OPENAI_API_KEY)");
+      }
 
-      const gateway = createLovableAiGatewayRunIdFetch(runId);
-      const response = await gateway.fetch(GATEWAY_URL, {
+      const response = await provider.fetcher(provider.url, {
         method: "POST",
         signal: signal ?? null,
-        headers: {
-          "Content-Type": "application/json",
-          "Lovable-API-Key": apiKey,
-          "X-Lovable-AIG-SDK": "fetch",
-        },
+        headers: provider.headers,
         body: JSON.stringify({
-          model: MODEL,
+          model: provider.model,
           stream: true,
           store: false,
-          reasoning: { effort: "low", summary: "auto" },
-          include: ["reasoning.encrypted_content"],
+          reasoning: { effort: "low" },
           input: [
             { role: "system", content: systemPrompt },
             ...messages.map((message) => ({ role: message.role, content: message.content })),
@@ -43,7 +36,7 @@ export function createLLMService(runId?: string): LLMService {
 
       if (!response.ok || !response.body) {
         const detail = await response.text().catch(() => "");
-        const error = new Error(`AI gateway error ${response.status}: ${detail.slice(0, 400)}`);
+        const error = new Error(`AI provider error ${response.status}: ${detail.slice(0, 400)}`);
         (error as Error & { status?: number }).status = response.status;
         throw error;
       }

@@ -10,12 +10,12 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/app/insights")({
   head: () => ({
     meta: [
-      { title: "Insights — Emotionala Ai" },
+      { title: "Insights — EmotionalA.ai" },
       {
         name: "description",
         content: "Observations drawn from your conversations, which you can confirm or correct.",
       },
-      { property: "og:title", content: "Insights — Emotionala Ai" },
+      { property: "og:title", content: "Insights — EmotionalA.ai" },
       {
         property: "og:description",
         content: "Observations drawn from your conversations, which you can confirm or correct.",

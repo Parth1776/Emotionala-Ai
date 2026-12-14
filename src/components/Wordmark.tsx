@@ -10,7 +10,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
       </span>
       {!compact && (
         <span className="display-heading text-lg tracking-tight text-foreground">
-          Emotionala <span className="italic text-muted-foreground">Ai</span>
+          EmotionalA<span className="italic text-muted-foreground">.ai</span>
         </span>
       )}
     </span>

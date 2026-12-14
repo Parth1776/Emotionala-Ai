@@ -6,10 +6,8 @@
  * model behind the same `MemoryService` interface.
  */
 import type { MemoryCandidate, MemoryService } from "@/lib/ml/types";
-import { createLovableAiGatewayRunIdFetch } from "./run-id";
+import { resolveResponsesProvider } from "./gateway.server";
 
-const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/responses";
-const MODEL = "openai/gpt-6-astra";
 const CATEGORIES: MemoryCandidate["category"][] = [
   "important_event",
   "conversation_preference",
@@ -42,19 +40,14 @@ export function createMemoryService(runId?: string): MemoryService {
   return {
     async propose({ text, assistantReply, existing }) {
       const provenance = { source: "mock_ml_service" as const, version: "llm-interim-0.2" };
-      const apiKey = process.env["LOVABLE_API_KEY"];
-      if (!apiKey) return { candidates: [], ...provenance };
+      const provider = resolveResponsesProvider(runId);
+      if (!provider) return { candidates: [], ...provenance };
 
-      const gateway = createLovableAiGatewayRunIdFetch(runId);
-      const response = await gateway.fetch(GATEWAY_URL, {
+      const response = await provider.fetcher(provider.url, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Lovable-API-Key": apiKey,
-          "X-Lovable-AIG-SDK": "fetch",
-        },
+        headers: provider.headers,
         body: JSON.stringify({
-          model: MODEL,
+          model: provider.model,
           store: false,
           reasoning: { effort: "low" },
           text: { format: { type: "json_object" } },

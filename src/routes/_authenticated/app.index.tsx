@@ -11,10 +11,10 @@ import { useDisplayName } from "@/hooks/useDisplayName";
 export const Route = createFileRoute("/_authenticated/app/")({
   head: () => ({
     meta: [
-      { title: "Home — Emotionala Ai" },
-      { name: "description", content: "Start a private conversation with Emotionala Ai." },
-      { property: "og:title", content: "Home — Emotionala Ai" },
-      { property: "og:description", content: "Start a private conversation with Emotionala Ai." },
+      { title: "Home — EmotionalA.ai" },
+      { name: "description", content: "Start a private conversation with EmotionalA.ai." },
+      { property: "og:title", content: "Home — EmotionalA.ai" },
+      { property: "og:description", content: "Start a private conversation with EmotionalA.ai." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -82,14 +82,19 @@ function Home() {
           className="min-h-[4.5rem] resize-none border-0 bg-transparent p-1 text-sm shadow-none focus-visible:ring-0"
         />
         <div className="mt-1 flex justify-end">
-          <Button size="sm" className="rounded-full" onClick={submit} disabled={!draft.trim() || start.isPending}>
+          <Button
+            size="sm"
+            className="rounded-full"
+            onClick={submit}
+            disabled={!draft.trim() || start.isPending}
+          >
             <ArrowUp className="size-4" strokeWidth={2} />
             Send
           </Button>
         </div>
       </div>
       <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-        Emotionala Ai is an AI system, not a therapist or emergency service.
+        EmotionalA.ai is an AI system, not a therapist or emergency service.
       </p>
     </div>
   );

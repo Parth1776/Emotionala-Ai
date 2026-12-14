@@ -14,13 +14,13 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/app/safety")({
   head: () => ({
     meta: [
-      { title: "Safety centre — Emotionala Ai" },
+      { title: "Safety centre — EmotionalA.ai" },
       {
         name: "description",
         content:
           "Your safety plan, trusted contacts, and the resources you want surfaced when things get hard.",
       },
-      { property: "og:title", content: "Safety centre — Emotionala Ai" },
+      { property: "og:title", content: "Safety centre — EmotionalA.ai" },
       {
         property: "og:description",
         content: "Your safety plan, trusted contacts, and preferred resources.",
@@ -135,8 +135,8 @@ function SafetyPage() {
       />
 
       <EstimateNote>
-        Nobody is contacted automatically. Emotionala Ai will never call, message, or notify anyone on
-        your behalf unless you explicitly turn that on, and it is never an emergency service.
+        Nobody is contacted automatically. EmotionalA.ai will never call, message, or notify anyone
+        on your behalf unless you explicitly turn that on, and it is never an emergency service.
       </EstimateNote>
 
       <section className="panel space-y-4 p-5">
@@ -301,7 +301,7 @@ function SafetyPage() {
       <section className="panel p-5">
         <h2 className="text-sm font-medium text-foreground">If you need help right now</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Emotionala Ai is not an emergency service. If you are in immediate danger, contact your
+          EmotionalA.ai is not an emergency service. If you are in immediate danger, contact your
           local emergency number or go to the nearest emergency department. Emergency resources are
           configured per region — save the ones you want above, and location-appropriate resources
           will be provided by the backend as that service is connected.

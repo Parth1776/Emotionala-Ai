@@ -159,9 +159,7 @@ export const mockTrajectoryService: TrajectoryService = {
       return {
         signal,
         direction: (change > 0.05 ? "up" : change < -0.05 ? "down" : "steady") as
-          | "up"
-          | "down"
-          | "steady",
+          "up" | "down" | "steady",
         change,
       };
     });

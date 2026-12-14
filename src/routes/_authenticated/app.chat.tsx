@@ -3,13 +3,13 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 export const Route = createFileRoute("/_authenticated/app/chat")({
   head: () => ({
     meta: [
-      { title: "Conversation — Emotionala Ai" },
+      { title: "Conversation — EmotionalA.ai" },
       {
         name: "description",
         content:
           "A private, emotionally adaptive conversation that keeps track of context over time.",
       },
-      { property: "og:title", content: "Conversation — Emotionala Ai" },
+      { property: "og:title", content: "Conversation — EmotionalA.ai" },
       {
         property: "og:description",
         content: "A private, emotionally adaptive conversation space.",

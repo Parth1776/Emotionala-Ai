@@ -31,12 +31,12 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/_authenticated/app/memory")({
   head: () => ({
     meta: [
-      { title: "Memory — Emotionala Ai" },
+      { title: "Memory — EmotionalA.ai" },
       {
         name: "description",
         content: "Everything the system remembers about you, fully editable and deletable.",
       },
-      { property: "og:title", content: "Memory — Emotionala Ai" },
+      { property: "og:title", content: "Memory — EmotionalA.ai" },
       {
         property: "og:description",
         content: "Everything the system remembers about you, fully editable and deletable.",

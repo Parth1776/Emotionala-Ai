@@ -8,10 +8,9 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider } from "@/lib/theme";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -21,9 +20,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="display-heading text-6xl text-foreground">404</h1>
         <h2 className="mt-4 text-lg font-medium text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          This page doesn't exist or has moved.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">This page doesn't exist or has moved.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -40,9 +37,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -78,14 +72,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Emotionala Ai" },
+      { title: "EmotionalA.ai" },
       {
         name: "description",
-        content:
-          "An emotionally adaptive AI designed to understand context and adapt how it interacts with you.",
+        content: "Emotionally adaptive AI conversational platform.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "EmotionalA.ai" },
+      { property: "og:title", content: "EmotionalA.ai" },
+      {
+        property: "og:description",
+        content: "Emotionally adaptive AI conversational platform.",
+      },
+      { property: "og:url", content: "https://emotionalaai.vercel.app/" },
+      { property: "og:image", content: "https://emotionalaai.vercel.app/og-image.png" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://emotionalaai.vercel.app/og-image.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -95,7 +97,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,

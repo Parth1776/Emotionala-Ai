@@ -67,7 +67,8 @@ function useAvatarUrl() {
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      const meta = data.user?.user_metadata as { avatar_url?: string; picture?: string } | undefined;
+      const meta = data.user?.user_metadata as
+        { avatar_url?: string; picture?: string } | undefined;
       setUrl(meta?.avatar_url ?? meta?.picture ?? null);
     });
   }, []);
@@ -76,7 +77,12 @@ function useAvatarUrl() {
 
 function Avatar({ initial, url }: { initial: string; url: string | null }) {
   return url ? (
-    <img src={url} alt="" referrerPolicy="no-referrer" className="size-8 shrink-0 rounded-full object-cover" />
+    <img
+      src={url}
+      alt=""
+      referrerPolicy="no-referrer"
+      className="size-8 shrink-0 rounded-full object-cover"
+    />
   ) : (
     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
       {initial}
@@ -145,7 +151,12 @@ function SidebarBody({
 
   return (
     <div className="flex h-full flex-col">
-      <div className={cn("flex items-center pt-4", collapsed ? "flex-col gap-3 px-2" : "justify-between px-4")}>
+      <div
+        className={cn(
+          "flex items-center pt-4",
+          collapsed ? "flex-col gap-3 px-2" : "justify-between px-4",
+        )}
+      >
         {!collapsed && (
           <Link to="/app" onClick={onNavigate} className="block px-2">
             <Wordmark />
@@ -159,7 +170,11 @@ function SidebarBody({
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground"
           >
-            {collapsed ? <PanelLeftOpen className="size-4" strokeWidth={1.6} /> : <PanelLeftClose className="size-4" strokeWidth={1.6} />}
+            {collapsed ? (
+              <PanelLeftOpen className="size-4" strokeWidth={1.6} />
+            ) : (
+              <PanelLeftClose className="size-4" strokeWidth={1.6} />
+            )}
           </button>
         )}
       </div>
@@ -190,60 +205,60 @@ function SidebarBody({
           </button>
         </div>
       ) : (
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-4">
-        <div className="space-y-2">
-          <button
-            type="button"
-            onClick={() => create.mutate()}
-            disabled={create.isPending}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-sidebar-accent disabled:opacity-60"
-          >
-            <Plus className="size-4" strokeWidth={1.7} />
-            New conversation
-          </button>
-          <div className="relative px-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              autoFocus={searchOpen}
-              placeholder="Search conversations"
-              aria-label="Search conversations"
-              className="h-8 bg-transparent pl-8 text-sm"
-            />
-          </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-4">
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => create.mutate()}
+              disabled={create.isPending}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-sidebar-accent disabled:opacity-60"
+            >
+              <Plus className="size-4" strokeWidth={1.7} />
+              New conversation
+            </button>
+            <div className="relative px-1">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                autoFocus={searchOpen}
+                placeholder="Search conversations"
+                aria-label="Search conversations"
+                className="h-8 bg-transparent pl-8 text-sm"
+              />
+            </div>
 
-          <div className="pt-2">
-            {conversations.isLoading && (
-              <p className="px-3 text-xs text-muted-foreground">Loading…</p>
-            )}
-            {!conversations.isLoading && filtered.length === 0 && (
-              <p className="px-3 text-xs text-muted-foreground">
-                {q ? "No matching conversations." : "No conversations yet."}
-              </p>
-            )}
-            {grouped.map(([label, items]) => (
-              <div key={label} className="mb-3">
-                <p className="px-3 pb-1 text-[11px] font-medium text-muted-foreground">{label}</p>
-                {items.map((c) => (
-                  <Link
-                    key={c.id}
-                    to="/app/chat/$conversationId"
-                    params={{ conversationId: c.id }}
-                    onClick={onNavigate}
-                    className={cn(
-                      "block truncate rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
-                      params.conversationId === c.id && "bg-sidebar-accent text-foreground",
-                    )}
-                  >
-                    {c.title}
-                  </Link>
-                ))}
-              </div>
-            ))}
+            <div className="pt-2">
+              {conversations.isLoading && (
+                <p className="px-3 text-xs text-muted-foreground">Loading…</p>
+              )}
+              {!conversations.isLoading && filtered.length === 0 && (
+                <p className="px-3 text-xs text-muted-foreground">
+                  {q ? "No matching conversations." : "No conversations yet."}
+                </p>
+              )}
+              {grouped.map(([label, items]) => (
+                <div key={label} className="mb-3">
+                  <p className="px-3 pb-1 text-[11px] font-medium text-muted-foreground">{label}</p>
+                  {items.map((c) => (
+                    <Link
+                      key={c.id}
+                      to="/app/chat/$conversationId"
+                      params={{ conversationId: c.id }}
+                      onClick={onNavigate}
+                      className={cn(
+                        "block truncate rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
+                        params.conversationId === c.id && "bg-sidebar-accent text-foreground",
+                      )}
+                    >
+                      {c.title}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
       )}
 
       <div className={cn("border-t border-sidebar-border", collapsed ? "p-2" : "p-3")}>
@@ -276,26 +291,45 @@ function SidebarBody({
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild className={menuItem}>
-              <Link to="/app/settings" onClick={onNavigate}><UserRound className="size-4" />Profile</Link>
+              <Link to="/app/settings" onClick={onNavigate}>
+                <UserRound className="size-4" />
+                Profile
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild className={menuItem}>
-              <Link to="/app/personalization" onClick={onNavigate}><SlidersHorizontal className="size-4" />Personalization</Link>
+              <Link to="/app/personalization" onClick={onNavigate}>
+                <SlidersHorizontal className="size-4" />
+                Personalization
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild className={menuItem}>
-              <Link to="/app/memory" onClick={onNavigate}><Brain className="size-4" />Memory</Link>
+              <Link to="/app/memory" onClick={onNavigate}>
+                <Brain className="size-4" />
+                Memory
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild className={menuItem}>
-              <Link to="/app/safety" onClick={onNavigate}><LifeBuoy className="size-4" />Safety Centre</Link>
+              <Link to="/app/safety" onClick={onNavigate}>
+                <LifeBuoy className="size-4" />
+                Safety Centre
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild className={menuItem}>
-              <Link to="/app/settings" onClick={onNavigate}><Settings className="size-4" />Settings</Link>
+              <Link to="/app/settings" onClick={onNavigate}>
+                <Settings className="size-4" />
+                Settings
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild className={menuItem}>
-              <Link to="/how-it-works" onClick={onNavigate}><HelpCircle className="size-4" />Help & Support</Link>
+              <Link to="/how-it-works" onClick={onNavigate}>
+                <HelpCircle className="size-4" />
+                Help & Support
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem className={menuItem} onSelect={onSignOut}>
-              <LogOut className="size-4" />Sign out
+              <LogOut className="size-4" />
+              Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
