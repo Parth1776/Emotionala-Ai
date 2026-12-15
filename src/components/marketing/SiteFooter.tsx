@@ -20,6 +20,12 @@ export function SiteFooter() {
             <Link to="/auth" className="transition-colors hover:text-foreground">
               Start a conversation
             </Link>
+            <Link to="/privacy" className="transition-colors hover:text-foreground">
+              Privacy Policy
+            </Link>
+            <Link to="/terms" className="transition-colors hover:text-foreground">
+              Terms of Service
+            </Link>
           </nav>
         </div>
         <p className="mt-10 text-xs text-muted-foreground">
