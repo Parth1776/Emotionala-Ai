@@ -31,7 +31,9 @@ export default defineConfig(({ command }) => ({
     ...(command === "build"
       ? [
           nitro({
-            ...(process.env["VERCEL"] ? { preset: "vercel" } : {}),
+            ...(process.env["VERCEL"]
+              ? { preset: "vercel", vercel: { functions: { maxDuration: 30 } } }
+              : {}),
           }),
         ]
       : []),

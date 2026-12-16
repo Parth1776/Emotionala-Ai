@@ -11,6 +11,6 @@
 - [x] Memory management
 - [x] Safety centre
 - [x] Settings
-- [x] Mock ML service layer + LLMService via gateway
+- [x] Mock ML service layer + Free LLMService via Groq/Gemini
 - [ ] Demo data clearly labelled (seed per-account sample, never mixed with real data)
 - [x] README

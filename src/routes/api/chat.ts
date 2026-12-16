@@ -9,8 +9,8 @@ import {
 } from "@/lib/ml/mock-services";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { createLLMService } from "@/lib/ai/llm.server";
-import { getGatewayRunId } from "@/lib/ai/run-id";
 import { createMemoryService } from "@/lib/ai/memory.server";
+import { AIProviderError, describeSanitizedError } from "@/lib/ai/provider.server";
 
 export const Route = createFileRoute("/api/chat")({
   server: {
@@ -172,7 +172,7 @@ export const Route = createFileRoute("/api/chat")({
           interactionNotes: profile?.interaction_notes ?? null,
         });
 
-        const llm = createLLMService(getGatewayRunId(request));
+        const llm = createLLMService();
         let replyStream: ReadableStream<string>;
         try {
           replyStream = await llm.streamReply({
@@ -190,16 +190,19 @@ export const Route = createFileRoute("/api/chat")({
           });
         } catch (error) {
           if (request.signal.aborted) return new Response(null, { status: 499 });
-          console.error("AI gateway call failed", error);
-          const status = (error as { status?: number }).status ?? 502;
+          console.error("AI provider call failed", describeSanitizedError(error));
+          if (error instanceof AIProviderError) {
+            return json(
+              { error: error.userMessage },
+              error.status,
+              error.retryAfterSeconds
+                ? { "Retry-After": String(error.retryAfterSeconds) }
+                : undefined,
+            );
+          }
           return json(
-            {
-              error:
-                status === 402
-                  ? "The AI workspace is out of credits. Add credits to continue."
-                  : "The response service is unavailable right now. Please try again.",
-            },
-            status === 402 ? 402 : 502,
+            { error: "The response service is temporarily unavailable. Please try again." },
+            502,
           );
         }
 
@@ -242,9 +245,11 @@ export const Route = createFileRoute("/api/chat")({
                 // Selective long-term memory: runs after the reply, never blocks it.
                 if (memoryEnabled) {
                   try {
-                    const { candidates } = await createMemoryService(
-                      getGatewayRunId(request),
-                    ).propose({ text: content, assistantReply: full, existing: memories ?? [] });
+                    const { candidates } = await createMemoryService().propose({
+                      text: content,
+                      assistantReply: full,
+                      existing: memories ?? [],
+                    });
                     if (candidates.length) {
                       const { error: memoryError } = await supabase.from("memories").insert(
                         candidates.map((candidate) => ({
@@ -257,7 +262,7 @@ export const Route = createFileRoute("/api/chat")({
                       if (memoryError) console.error("Failed to store memories", memoryError);
                     }
                   } catch (error) {
-                    console.error("Memory extraction failed", error);
+                    console.error("Memory extraction failed", describeSanitizedError(error));
                   }
                 }
               } else {
@@ -285,9 +290,13 @@ export const Route = createFileRoute("/api/chat")({
   },
 });
 
-function json(payload: unknown, status: number) {
+function json(payload: unknown, status: number, extraHeaders?: Record<string, string>) {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+      ...extraHeaders,
+    },
   });
 }
