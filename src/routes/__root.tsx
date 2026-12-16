@@ -1,3 +1,4 @@
+/** Root router shell providing query cache, auth context, theme provider, and document head metadata. */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,

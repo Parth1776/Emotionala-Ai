@@ -1,3 +1,4 @@
+/** Emotional timeline route displaying trajectory trends and event markers with clear disclaimers. */
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";

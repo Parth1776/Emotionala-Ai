@@ -1,3 +1,4 @@
+/** Authenticated landing route for starting a new conversation quickly. */
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";

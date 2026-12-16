@@ -1,3 +1,4 @@
+/** Personalization settings route controlling tone style, priorities, and interaction notes. */
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";

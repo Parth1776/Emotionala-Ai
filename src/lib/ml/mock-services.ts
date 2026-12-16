@@ -1,6 +1,6 @@
 /**
- * MOCK ML SERVICE
- * ---------------
+ * MOCK ML SERVICE (@module ml/mock-services)
+ * -----------------------------------------
  * Placeholder implementations of the emotional-intelligence contracts in
  * `types.ts`. These are deliberately simple, transparent heuristics — they are
  * NOT trained models and must never be described as emotion recognition.

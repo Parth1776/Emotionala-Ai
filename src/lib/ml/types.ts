@@ -1,5 +1,5 @@
 /**
- * Service interfaces for the emotional intelligence layer.
+ * Service interfaces for the EmotionalA.ai emotional intelligence layer.
  *
  * These contracts are intentionally provider-agnostic. Today they are backed by
  * `mock-services.ts` (clearly marked Mock ML Service implementations). Our own

@@ -1,3 +1,4 @@
+/** Public informational page explaining EmotionalA.ai architecture, privacy, and boundaries. */
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";

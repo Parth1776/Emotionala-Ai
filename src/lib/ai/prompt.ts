@@ -1,3 +1,4 @@
+/** Constructs the system prompt combining personalization, user-controlled memory, and safety rules. */
 import type {
   EmotionEstimate,
   InteractionPolicyDecision,

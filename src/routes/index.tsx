@@ -1,3 +1,4 @@
+/** Public EmotionalA.ai homepage and authenticated redirect guard. */
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";

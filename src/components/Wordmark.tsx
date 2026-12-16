@@ -1,3 +1,4 @@
+/** Brand mark and wordmark for EmotionalA.ai navigation headers. */
 export function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">

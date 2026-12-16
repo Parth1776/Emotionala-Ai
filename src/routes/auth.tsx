@@ -1,3 +1,4 @@
+/** Authentication route supporting Email/Password sign-in, sign-up, and Google OAuth. */
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
