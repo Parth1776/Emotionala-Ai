@@ -4,7 +4,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useTheme } from "@/lib/theme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -82,7 +81,6 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const { session, loading } = useAuth();
-  const { theme } = useTheme();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -91,6 +89,7 @@ function AuthPage() {
   const [gisReady, setGisReady] = useState(false);
   const googleBtnRef = useRef<HTMLDivElement>(null);
   const rawNonceRef = useRef<string>("");
+  const gisInitializedRef = useRef(false);
 
   const googleClientId =
     import.meta.env["VITE_GOOGLE_CLIENT_ID"]?.trim() || DEFAULT_GOOGLE_CLIENT_ID;
@@ -128,16 +127,19 @@ function AuthPage() {
   useEffect(() => {
     if (!googleClientId || typeof window === "undefined") return;
     let cancelled = false;
+    let rafId: number | undefined;
 
     const initGoogleButton = async () => {
       const api = window.google?.accounts?.id;
       const container = googleBtnRef.current;
-      if (!api || !container || cancelled) return;
+      if (!api || !container || cancelled || gisInitializedRef.current) return;
 
       const { rawNonce, hashedNonce } = await createNoncePair();
-      if (cancelled) return;
+      if (cancelled || gisInitializedRef.current) return;
+      gisInitializedRef.current = true;
       rawNonceRef.current = rawNonce;
 
+      const isDark = document.documentElement.classList.contains("dark");
       api.initialize({
         client_id: googleClientId,
         nonce: hashedNonce,
@@ -145,27 +147,28 @@ function AuthPage() {
         callback: handleGoogleCredential,
       });
 
-      container.innerHTML = "";
+      const parentWidth = container.parentElement?.clientWidth ?? 360;
       api.renderButton(container, {
-        theme: theme === "dark" ? "filled_black" : "outline",
+        theme: isDark ? "filled_black" : "outline",
         size: "large",
         text: "continue_with",
         shape: "pill",
-        width: Math.min(
-          360,
-          Math.max(
-            240,
-            container.parentElement?.clientWidth ? container.parentElement.clientWidth - 56 : 320,
-          ),
-        ),
+        width: Math.min(360, Math.max(240, parentWidth)),
       });
       setGisReady(true);
     };
 
+    const scheduleInit = () => {
+      rafId = window.requestAnimationFrame(() => {
+        void initGoogleButton();
+      });
+    };
+
     if (window.google?.accounts?.id) {
-      void initGoogleButton();
+      scheduleInit();
       return () => {
         cancelled = true;
+        if (rafId !== undefined) window.cancelAnimationFrame(rafId);
       };
     }
 
@@ -181,7 +184,7 @@ function AuthPage() {
     }
 
     const onLoad = () => {
-      void initGoogleButton();
+      scheduleInit();
     };
     const onError = () => {
       if (!cancelled) setGisReady(false);
@@ -191,10 +194,11 @@ function AuthPage() {
 
     return () => {
       cancelled = true;
+      if (rafId !== undefined) window.cancelAnimationFrame(rafId);
       script.removeEventListener("load", onLoad);
       script.removeEventListener("error", onError);
     };
-  }, [googleClientId, handleGoogleCredential, theme]);
+  }, [googleClientId, handleGoogleCredential]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -306,7 +310,8 @@ function AuthPage() {
             <div className="space-y-2">
               <div
                 ref={googleBtnRef}
-                className={gisReady ? "flex min-h-[42px] justify-center" : "hidden"}
+                className="flex justify-center"
+                style={gisReady ? { minHeight: 42 } : { height: 0, overflow: "hidden", opacity: 0 }}
               />
               {!gisReady && (
                 <Button
