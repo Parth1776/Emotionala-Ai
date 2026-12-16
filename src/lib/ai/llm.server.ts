@@ -26,7 +26,7 @@ export function createLLMService(runId?: string): LLMService {
           model: provider.model,
           stream: true,
           store: false,
-          reasoning: { effort: "low" },
+          ...(provider.supportsReasoning ? { reasoning: { effort: "low" } } : {}),
           input: [
             { role: "system", content: systemPrompt },
             ...messages.map((message) => ({ role: message.role, content: message.content })),

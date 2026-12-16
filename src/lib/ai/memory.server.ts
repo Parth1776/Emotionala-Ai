@@ -49,7 +49,7 @@ export function createMemoryService(runId?: string): MemoryService {
         body: JSON.stringify({
           model: provider.model,
           store: false,
-          reasoning: { effort: "low" },
+          ...(provider.supportsReasoning ? { reasoning: { effort: "low" } } : {}),
           text: { format: { type: "json_object" } },
           input: [
             { role: "system", content: INSTRUCTIONS },
