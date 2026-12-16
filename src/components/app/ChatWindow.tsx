@@ -178,7 +178,7 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
       {safetyMode && (
         <div className="shrink-0 px-4 pt-6 lg:px-8">
           <div className="glass-surface mx-auto max-w-3xl rounded-2xl p-4">
@@ -202,7 +202,7 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-4 lg:px-8">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-48 lg:px-8">
         <div className="mx-auto max-w-3xl space-y-6">
           {messages.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
           {!messages.isLoading && list.length === 0 && !pendingUser && (
@@ -272,9 +272,9 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
         </div>
       </div>
 
-      <div className="shrink-0 px-4 pt-2 pb-5 lg:px-8">
-        <div className="mx-auto max-w-3xl">
-          <div className="panel rounded-2xl p-3 transition-colors focus-within:border-ring/45">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-background/85 via-background/35 to-transparent px-4 pt-8 pb-5 lg:px-8">
+        <div className="pointer-events-auto mx-auto max-w-3xl">
+          <div className="panel rounded-2xl p-3 transition-all focus-within:border-ring/50">
             <Textarea
               ref={composerRef}
               value={draft}
