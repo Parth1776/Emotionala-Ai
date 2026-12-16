@@ -21,6 +21,7 @@ import {
 import { PageIntro } from "@/components/app/EstimateNote";
 import { COMMUNICATION_STYLES } from "@/lib/signals";
 import { useAuth } from "@/hooks/useAuth";
+import { CONTACT_DEVELOPER_HREF, DEVELOPER_EMAIL, SUPPORT_CC_EMAIL } from "@/lib/support";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -336,6 +337,30 @@ function SettingsPage() {
         <p className="text-xs text-muted-foreground">
           Deleting data cannot be undone. Your exported file contains your own records only.
         </p>
+      </section>
+
+      <section className="panel space-y-3 p-5">
+        <h2 className="text-sm font-medium text-foreground">Contact developer</h2>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Need help or want to share feedback? Emails open directly to{" "}
+          <span className="text-foreground">{DEVELOPER_EMAIL}</span> with{" "}
+          <span className="text-foreground">{SUPPORT_CC_EMAIL}</span> in CC.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" asChild>
+            <a href={CONTACT_DEVELOPER_HREF}>Email developer</a>
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={async () => {
+              await navigator.clipboard.writeText(`${DEVELOPER_EMAIL}, ${SUPPORT_CC_EMAIL}`);
+              toast.success("Developer emails copied.");
+            }}
+          >
+            Copy emails
+          </Button>
+        </div>
       </section>
     </div>
   );

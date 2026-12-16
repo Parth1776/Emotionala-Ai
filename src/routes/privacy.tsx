@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
+import { CONTACT_DEVELOPER_HREF, DEVELOPER_EMAIL, SUPPORT_CC_EMAIL } from "@/lib/support";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -90,6 +91,20 @@ function PrivacyPolicy() {
               </Link>
               . EmotionalA.ai never contacts third parties or trusted contacts automatically without
               your explicit configuration and permission.
+            </p>
+          </section>
+
+          <section className="panel space-y-3 p-7 text-sm leading-relaxed text-muted-foreground">
+            <h2 className="text-base font-medium text-foreground">5. Contact Developer</h2>
+            <p>
+              For privacy questions, support, or data inquiries, contact{" "}
+              <a
+                href={CONTACT_DEVELOPER_HREF}
+                className="text-foreground underline underline-offset-4"
+              >
+                {DEVELOPER_EMAIL}
+              </a>{" "}
+              (CC: {SUPPORT_CC_EMAIL}).
             </p>
           </section>
         </article>

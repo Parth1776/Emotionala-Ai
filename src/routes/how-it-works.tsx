@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { CONTACT_DEVELOPER_HREF, DEVELOPER_EMAIL, SUPPORT_CC_EMAIL } from "@/lib/support";
 
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
@@ -93,11 +94,24 @@ function HowItWorks() {
             </ul>
           </div>
 
-          <div className="mt-12">
+          <div className="mt-12 flex flex-wrap items-center gap-3">
             <Button asChild size="lg" className="rounded-full">
               <Link to="/auth">Start a conversation</Link>
             </Button>
+            <Button asChild size="lg" variant="outline" className="rounded-full">
+              <a href={CONTACT_DEVELOPER_HREF}>Contact developer</a>
+            </Button>
           </div>
+          <p className="mt-4 text-xs text-muted-foreground">
+            Questions or feedback? Email{" "}
+            <a
+              href={CONTACT_DEVELOPER_HREF}
+              className="text-foreground underline underline-offset-4"
+            >
+              {DEVELOPER_EMAIL}
+            </a>{" "}
+            (CC: {SUPPORT_CC_EMAIL}).
+          </p>
         </section>
       </main>
       <SiteFooter />

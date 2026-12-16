@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Wordmark } from "@/components/Wordmark";
+import { CONTACT_DEVELOPER_HREF, DEVELOPER_EMAIL, SUPPORT_CC_EMAIL } from "@/lib/support";
 
 export function SiteFooter() {
   return (
@@ -26,12 +27,27 @@ export function SiteFooter() {
             <Link to="/terms" className="transition-colors hover:text-foreground">
               Terms of Service
             </Link>
+            <a href={CONTACT_DEVELOPER_HREF} className="transition-colors hover:text-foreground">
+              Contact developer
+            </a>
           </nav>
         </div>
-        <p className="mt-10 text-xs text-muted-foreground">
-          Emotional signals shown in this product are AI-generated estimates, not medical
-          measurements or diagnoses.
-        </p>
+        <div className="mt-10 flex flex-col gap-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Emotional signals shown in this product are AI-generated estimates, not medical
+            measurements or diagnoses.
+          </p>
+          <p>
+            Developer:{" "}
+            <a
+              href={CONTACT_DEVELOPER_HREF}
+              className="text-foreground underline-offset-4 hover:underline"
+            >
+              {DEVELOPER_EMAIL}
+            </a>{" "}
+            (CC: {SUPPORT_CC_EMAIL})
+          </p>
+        </div>
       </div>
     </footer>
   );

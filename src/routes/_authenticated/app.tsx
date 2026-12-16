@@ -9,18 +9,28 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
+  Archive,
+  ArchiveRestore,
   Brain,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  HelpCircle,
   LifeBuoy,
   LogOut,
+  Mail,
   Menu,
+  MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
+  Pencil,
   Plus,
   Search,
   Settings,
   SlidersHorizontal,
+  Trash2,
   UserRound,
-  HelpCircle,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,6 +40,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -37,13 +57,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useDisplayName } from "@/hooks/useDisplayName";
+import { CONTACT_DEVELOPER_HREF } from "@/lib/support";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/app")({
   component: AppShell,
 });
 
-type Conv = { id: string; title: string; updated_at: string };
+type Conv = { id: string; title: string; updated_at: string; archived: boolean };
 
 function groupConversations(list: Conv[]) {
   const startOfToday = new Date();
@@ -97,6 +118,164 @@ function Avatar({ initial, url }: { initial: string; url: string | null }) {
   );
 }
 
+function ConversationRow({
+  conv,
+  isActive,
+  onNavigate,
+  onRename,
+  onToggleArchive,
+  onRequestDelete,
+}: {
+  conv: Conv;
+  isActive: boolean;
+  onNavigate: () => void;
+  onRename: (id: string, title: string) => Promise<void>;
+  onToggleArchive: (conv: Conv) => void;
+  onRequestDelete: (conv: Conv) => void;
+}) {
+  const [renaming, setRenaming] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(conv.title);
+  const [savingRename, setSavingRename] = useState(false);
+
+  async function submitRename() {
+    const trimmed = draftTitle.trim();
+    if (!trimmed || trimmed === conv.title) {
+      setDraftTitle(conv.title);
+      setRenaming(false);
+      return;
+    }
+    setSavingRename(true);
+    try {
+      await onRename(conv.id, trimmed);
+      setRenaming(false);
+    } finally {
+      setSavingRename(false);
+    }
+  }
+
+  if (renaming) {
+    return (
+      <div className="flex items-center gap-1 rounded-lg bg-sidebar-accent px-2 py-1">
+        <input
+          value={draftTitle}
+          onChange={(e) => setDraftTitle(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              void submitRename();
+            } else if (e.key === "Escape") {
+              setDraftTitle(conv.title);
+              setRenaming(false);
+            }
+          }}
+          disabled={savingRename}
+          autoFocus
+          aria-label="Rename conversation"
+          className="min-w-0 flex-1 bg-transparent px-1 text-sm text-foreground outline-none"
+        />
+        <button
+          type="button"
+          onClick={() => void submitRename()}
+          disabled={savingRename}
+          aria-label="Save title"
+          className="grid size-6 shrink-0 place-items-center rounded text-foreground hover:bg-background/40"
+        >
+          <Check className="size-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setDraftTitle(conv.title);
+            setRenaming(false);
+          }}
+          disabled={savingRename}
+          aria-label="Cancel rename"
+          className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-background/40 hover:text-foreground"
+        >
+          <X className="size-3.5" />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "group relative flex items-center rounded-lg transition-colors hover:bg-sidebar-accent",
+        isActive && "bg-sidebar-accent",
+      )}
+    >
+      <Link
+        to="/app/chat/$conversationId"
+        params={{ conversationId: conv.id }}
+        onClick={onNavigate}
+        className={cn(
+          "min-w-0 flex-1 truncate py-1.5 pl-3 pr-1 text-sm text-muted-foreground transition-colors group-hover:text-foreground",
+          isActive && "text-foreground",
+        )}
+      >
+        {conv.title}
+      </Link>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Conversation options for ${conv.title}`}
+            title="Conversation options"
+            className={cn(
+              "mr-1 grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-opacity hover:bg-background/50 hover:text-foreground focus-visible:opacity-100 data-[state=open]:opacity-100",
+              isActive ? "opacity-90" : "opacity-75 lg:opacity-45 lg:group-hover:opacity-100",
+            )}
+          >
+            <MoreHorizontal className="size-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          side="bottom"
+          className="w-44 rounded-xl border border-border bg-popover p-1 shadow-lg"
+        >
+          <DropdownMenuItem
+            className="gap-2.5 rounded-lg py-2 text-sm"
+            onSelect={() => {
+              setDraftTitle(conv.title);
+              setRenaming(true);
+            }}
+          >
+            <Pencil className="size-3.5" />
+            Rename
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="gap-2.5 rounded-lg py-2 text-sm"
+            onSelect={() => onToggleArchive(conv)}
+          >
+            {conv.archived ? (
+              <>
+                <ArchiveRestore className="size-3.5" />
+                Restore
+              </>
+            ) : (
+              <>
+                <Archive className="size-3.5" />
+                Archive
+              </>
+            )}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="gap-2.5 rounded-lg py-2 text-sm text-destructive focus:bg-destructive/10 focus:text-destructive"
+            onSelect={() => onRequestDelete(conv)}
+          >
+            <Trash2 className="size-3.5" />
+            Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
 function SidebarBody({
   onNavigate,
   onSignOut,
@@ -115,17 +294,18 @@ function SidebarBody({
   const { firstName, initial } = useDisplayName();
   const avatarUrl = useAvatarUrl();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [archivedOpen, setArchivedOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Conv | null>(null);
 
   const conversations = useQuery({
     queryKey: ["conversations"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("conversations")
-        .select("id, title, updated_at, interaction_mode")
-        .eq("archived", false)
+        .select("id, title, updated_at, interaction_mode, archived")
         .order("updated_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return data as Conv[];
     },
   });
 
@@ -150,9 +330,68 @@ function SidebarBody({
     onError: () => toast.error("Could not start a new conversation."),
   });
 
+  const renameMutation = useMutation({
+    mutationFn: async ({ id, title }: { id: string; title: string }) => {
+      const { error } = await supabase.from("conversations").update({ title }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: async (_data, { id }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["conversations"] }),
+        queryClient.invalidateQueries({ queryKey: ["conversation", id] }),
+      ]);
+      toast.success("Conversation renamed.");
+    },
+    onError: () => toast.error("Could not rename conversation."),
+  });
+
+  const archiveMutation = useMutation({
+    mutationFn: async (conv: Conv) => {
+      const { error } = await supabase
+        .from("conversations")
+        .update({ archived: !conv.archived })
+        .eq("id", conv.id);
+      if (error) throw error;
+      return conv;
+    },
+    onSuccess: async (conv) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["conversations"] }),
+        queryClient.invalidateQueries({ queryKey: ["conversation", conv.id] }),
+      ]);
+      toast.success(conv.archived ? "Conversation restored." : "Conversation archived.");
+      if (!conv.archived && params.conversationId === conv.id) {
+        navigate({ to: "/app" });
+      }
+    },
+    onError: () => toast.error("Could not update archive status."),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (conv: Conv) => {
+      const { error } = await supabase.from("conversations").delete().eq("id", conv.id);
+      if (error) throw error;
+      return conv;
+    },
+    onSuccess: async (conv) => {
+      setDeleteTarget(null);
+      queryClient.removeQueries({ queryKey: ["conversation", conv.id] });
+      queryClient.removeQueries({ queryKey: ["messages", conv.id] });
+      await queryClient.invalidateQueries({ queryKey: ["conversations"] });
+      toast.success("Conversation deleted.");
+      if (params.conversationId === conv.id) {
+        onNavigate();
+        navigate({ to: "/app" });
+      }
+    },
+    onError: () => toast.error("Could not delete conversation."),
+  });
+
   const q = search.trim().toLowerCase();
   const filtered = (conversations.data ?? []).filter((c) => c.title.toLowerCase().includes(q));
-  const grouped = groupConversations(filtered);
+  const activeFiltered = filtered.filter((c) => !c.archived);
+  const archivedFiltered = filtered.filter((c) => c.archived);
+  const grouped = groupConversations(activeFiltered);
 
   const menuItem = "gap-2.5 py-2 text-sm";
 
@@ -239,30 +478,62 @@ function SidebarBody({
               {conversations.isLoading && (
                 <p className="px-3 text-xs text-muted-foreground">Loading…</p>
               )}
-              {!conversations.isLoading && filtered.length === 0 && (
-                <p className="px-3 text-xs text-muted-foreground">
-                  {q ? "No matching conversations." : "No conversations yet."}
-                </p>
-              )}
+              {!conversations.isLoading &&
+                activeFiltered.length === 0 &&
+                archivedFiltered.length === 0 && (
+                  <p className="px-3 text-xs text-muted-foreground">
+                    {q ? "No matching conversations." : "No conversations yet."}
+                  </p>
+                )}
               {grouped.map(([label, items]) => (
                 <div key={label} className="mb-3">
                   <p className="px-3 pb-1 text-[11px] font-medium text-muted-foreground">{label}</p>
-                  {items.map((c) => (
-                    <Link
-                      key={c.id}
-                      to="/app/chat/$conversationId"
-                      params={{ conversationId: c.id }}
-                      onClick={onNavigate}
-                      className={cn(
-                        "block truncate rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground",
-                        params.conversationId === c.id && "bg-sidebar-accent text-foreground",
-                      )}
-                    >
-                      {c.title}
-                    </Link>
-                  ))}
+                  <div className="space-y-0.5">
+                    {items.map((c) => (
+                      <ConversationRow
+                        key={c.id}
+                        conv={c}
+                        isActive={params.conversationId === c.id}
+                        onNavigate={onNavigate}
+                        onRename={(id, title) => renameMutation.mutateAsync({ id, title })}
+                        onToggleArchive={(conv) => archiveMutation.mutate(conv)}
+                        onRequestDelete={(conv) => setDeleteTarget(conv)}
+                      />
+                    ))}
+                  </div>
                 </div>
               ))}
+              {archivedFiltered.length > 0 && (
+                <div className="mt-4 border-t border-sidebar-border/60 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setArchivedOpen((v) => !v)}
+                    className="flex w-full items-center gap-1.5 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {archivedOpen || q.length > 0 ? (
+                      <ChevronDown className="size-3.5" />
+                    ) : (
+                      <ChevronRight className="size-3.5" />
+                    )}
+                    Archived ({archivedFiltered.length})
+                  </button>
+                  {(archivedOpen || q.length > 0) && (
+                    <div className="mt-1 space-y-0.5">
+                      {archivedFiltered.map((c) => (
+                        <ConversationRow
+                          key={c.id}
+                          conv={c}
+                          isActive={params.conversationId === c.id}
+                          onNavigate={onNavigate}
+                          onRename={(id, title) => renameMutation.mutateAsync({ id, title })}
+                          onToggleArchive={(conv) => archiveMutation.mutate(conv)}
+                          onRequestDelete={(conv) => setDeleteTarget(conv)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -334,6 +605,12 @@ function SidebarBody({
                 Help & Support
               </Link>
             </DropdownMenuItem>
+            <DropdownMenuItem asChild className={menuItem}>
+              <a href={CONTACT_DEVELOPER_HREF} onClick={onNavigate}>
+                <Mail className="size-4" />
+                Contact developer
+              </a>
+            </DropdownMenuItem>
             <DropdownMenuItem className={menuItem} onSelect={onSignOut}>
               <LogOut className="size-4" />
               Sign out
@@ -341,6 +618,36 @@ function SidebarBody({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <AlertDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open && !deleteMutation.isPending) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This permanently deletes &ldquo;{deleteTarget?.title}&rdquo; and all of its messages.
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (deleteTarget) deleteMutation.mutate(deleteTarget);
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteMutation.isPending ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
