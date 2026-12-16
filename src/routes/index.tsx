@@ -67,14 +67,14 @@ function Landing() {
         <section className="relative overflow-hidden">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_oklab,var(--accent)_16%,transparent),transparent)]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(52,72,91,0.34),transparent)]"
           />
           <div className="relative mx-auto w-full max-w-4xl px-5 py-24 text-center sm:px-8 sm:py-32">
             <p className="eyebrow fade-rise">Emotionally adaptive AI</p>
             <h1 className="display-heading fade-rise mt-6 text-4xl text-foreground sm:text-6xl">
               AI that understands the conversation behind the conversation.
             </h1>
-            <p className="fade-rise mx-auto mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            <p className="fade-rise mx-auto mt-7 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
               An emotionally adaptive AI designed to understand context, recognize emotional
               patterns over time, and adapt how it interacts with you.
             </p>

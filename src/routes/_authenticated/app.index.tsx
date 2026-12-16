@@ -63,10 +63,10 @@ function Home() {
       <h1 className="display-heading fade-rise text-3xl tracking-tight text-foreground sm:text-4xl">
         {firstName ? `What's on your mind, ${firstName}?` : "What's on your mind?"}
       </h1>
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-sm leading-relaxed text-text-secondary">
         Start wherever you like — a detail, a whole day, or something you can't place yet.
       </p>
-      <div className="mt-8 rounded-2xl border border-border bg-surface/70 p-3">
+      <div className="panel mt-8 rounded-2xl p-3 transition-colors focus-within:border-ring/45">
         <Textarea
           autoFocus
           value={draft}
@@ -80,7 +80,7 @@ function Home() {
           placeholder="Write as much or as little as you want…"
           rows={3}
           aria-label="Message"
-          className="min-h-[4.5rem] resize-none border-0 bg-transparent p-1 text-sm shadow-none focus-visible:ring-0"
+          className="min-h-[4.5rem] resize-none border-0 bg-transparent p-1 text-sm shadow-none backdrop-blur-none focus-visible:ring-0"
         />
         <div className="mt-1 flex justify-end">
           <Button

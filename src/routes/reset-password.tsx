@@ -193,7 +193,7 @@ function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col">
       <header className="flex h-16 items-center justify-between px-5 sm:px-8">
         <Link to="/">
           <Wordmark />

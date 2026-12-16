@@ -1,6 +1,6 @@
 export function EstimateNote({ children }: { children: React.ReactNode }) {
   return (
-    <p className="hairline rounded-lg border border-border/70 bg-surface/60 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+    <p className="rounded-xl border border-border bg-card/70 px-3.5 py-2.5 text-xs leading-relaxed text-text-secondary backdrop-blur-md shadow-quiet">
       {children}
     </p>
   );

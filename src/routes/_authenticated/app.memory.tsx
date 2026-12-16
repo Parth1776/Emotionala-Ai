@@ -247,7 +247,7 @@ function MemoryPage() {
                     setEditingId(memory.id);
                     setEditingContent(memory.content);
                   }}
-                  className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-surface hover:text-foreground"
+                  className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary/75 hover:text-foreground"
                 >
                   <Pencil className="size-3.5" strokeWidth={1.7} />
                 </button>
@@ -255,7 +255,7 @@ function MemoryPage() {
                   type="button"
                   aria-label="Delete memory"
                   onClick={() => remove.mutate(memory.id)}
-                  className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-surface hover:text-foreground"
+                  className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary/75 hover:text-foreground"
                 >
                   <Trash2 className="size-3.5" strokeWidth={1.7} />
                 </button>

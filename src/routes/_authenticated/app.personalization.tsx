@@ -94,10 +94,10 @@ function PersonalizationPage() {
               aria-checked={style === option.value}
               onClick={() => setStyle(option.value)}
               className={cn(
-                "rounded-xl border px-4 py-3 text-left transition-colors",
+                "rounded-xl border px-4 py-3 text-left transition-all backdrop-blur-md",
                 style === option.value
-                  ? "border-primary bg-secondary"
-                  : "border-border hover:bg-secondary/60",
+                  ? "border-ring/55 bg-secondary/85 shadow-quiet"
+                  : "border-border bg-card/45 hover:bg-secondary/45",
               )}
             >
               <span className="block text-sm font-medium text-foreground">{option.label}</span>

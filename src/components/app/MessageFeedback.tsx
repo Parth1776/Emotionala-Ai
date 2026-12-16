@@ -54,8 +54,8 @@ export function MessageFeedback({
           aria-label="Helpful"
           onClick={() => submit.mutate({ rating: "helpful" })}
           className={cn(
-            "grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface",
-            rating === "helpful" && "bg-surface text-foreground",
+            "grid size-7 place-items-center rounded-md border border-transparent text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground",
+            rating === "helpful" && "border-border bg-secondary/85 text-foreground",
           )}
         >
           <ThumbsUp className="size-3.5" strokeWidth={1.7} />
@@ -68,8 +68,8 @@ export function MessageFeedback({
             setAskReason(true);
           }}
           className={cn(
-            "grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface",
-            rating === "not_helpful" && "bg-surface text-foreground",
+            "grid size-7 place-items-center rounded-md border border-transparent text-muted-foreground transition-colors hover:bg-secondary/70 hover:text-foreground",
+            rating === "not_helpful" && "border-border bg-secondary/85 text-foreground",
           )}
         >
           <ThumbsDown className="size-3.5" strokeWidth={1.7} />
@@ -77,8 +77,8 @@ export function MessageFeedback({
       </div>
 
       {askReason && rating === "not_helpful" && !existing?.reason && (
-        <div className="rounded-lg border border-border bg-surface/60 p-3">
-          <p className="text-xs text-muted-foreground">What didn't feel right?</p>
+        <div className="glass-surface rounded-xl p-3">
+          <p className="text-xs text-text-secondary">What didn't feel right?</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {REASONS.map((reason) => (
               <Button

@@ -4,7 +4,7 @@ import { CONTACT_DEVELOPER_HREF, DEVELOPER_EMAIL, SUPPORT_CC_EMAIL } from "@/lib
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/60 bg-surface/50">
+    <footer className="border-t border-border bg-surface/65 backdrop-blur-md">
       <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-sm space-y-3">

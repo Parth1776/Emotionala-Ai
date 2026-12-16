@@ -181,18 +181,18 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
     <div className="flex min-h-0 flex-1 flex-col">
       {safetyMode && (
         <div className="shrink-0 px-4 pt-6 lg:px-8">
-          <div className="mx-auto max-w-3xl rounded-xl border border-border bg-surface p-4">
+          <div className="glass-surface mx-auto max-w-3xl rounded-2xl p-4">
             <div className="flex items-start gap-3">
               <LifeBuoy className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.7} />
               <div className="text-sm leading-relaxed">
                 <p className="font-medium text-foreground">This conversation is in safety mode</p>
-                <p className="mt-1 text-muted-foreground">
+                <p className="mt-1 text-text-secondary">
                   The conversation has shifted to a simpler, safety-focused way of talking. Nothing
                   has been shared with anyone, and nobody is contacted without your permission.
                 </p>
                 <Link
                   to="/app/safety"
-                  className="mt-2 inline-block text-sm font-medium text-foreground underline underline-offset-4"
+                  className="mt-2 inline-block text-sm font-medium text-accent underline underline-offset-4 hover:opacity-90"
                 >
                   Open your safety centre
                 </Link>
@@ -210,7 +210,7 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
               <h2 className="display-heading text-2xl tracking-tight text-foreground">
                 What's on your mind?
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
                 Start wherever you like — a detail, a whole day, or something you can't place yet.
               </p>
             </div>
@@ -224,10 +224,10 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
               <div className={cn("max-w-[42rem]", message.role === "user" && "text-right")}>
                 <div
                   className={cn(
-                    "whitespace-pre-wrap text-sm leading-relaxed",
+                    "whitespace-pre-wrap text-sm leading-relaxed text-foreground",
                     message.role === "user"
-                      ? "inline-block rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-left text-primary-foreground"
-                      : "text-foreground",
+                      ? "glass-elevated inline-block rounded-2xl rounded-br-md px-4 py-2.5 text-left"
+                      : "glass-surface inline-block rounded-2xl rounded-tl-md px-4 py-3 text-left",
                   )}
                 >
                   {message.content}
@@ -251,19 +251,19 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
 
           {pendingUser && (
             <div className="flex justify-end">
-              <div className="inline-block max-w-[42rem] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm leading-relaxed text-primary-foreground opacity-80">
+              <div className="glass-elevated inline-block max-w-[42rem] rounded-2xl rounded-br-md px-4 py-2.5 text-sm leading-relaxed text-foreground opacity-85">
                 {pendingUser}
               </div>
             </div>
           )}
 
           {send.isPending && (
-            <div className="max-w-[42rem] whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+            <div className="glass-surface inline-block max-w-[42rem] whitespace-pre-wrap rounded-2xl rounded-tl-md px-4 py-3 text-sm leading-relaxed text-foreground">
               {streamed || (
                 <span className="inline-flex items-center gap-1" aria-label="Writing a reply">
-                  <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground" />
-                  <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:150ms]" />
-                  <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:300ms]" />
+                  <span className="size-1.5 animate-pulse rounded-full bg-accent/80" />
+                  <span className="size-1.5 animate-pulse rounded-full bg-accent/80 [animation-delay:150ms]" />
+                  <span className="size-1.5 animate-pulse rounded-full bg-accent/80 [animation-delay:300ms]" />
                 </span>
               )}
             </div>
@@ -274,7 +274,7 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
 
       <div className="shrink-0 px-4 pt-2 pb-5 lg:px-8">
         <div className="mx-auto max-w-3xl">
-          <div className="rounded-2xl border border-border bg-surface/70 p-3">
+          <div className="panel rounded-2xl p-3 transition-colors focus-within:border-ring/45">
             <Textarea
               ref={composerRef}
               value={draft}
@@ -287,7 +287,7 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
               }}
               placeholder="Write as much or as little as you want…"
               rows={2}
-              className="min-h-[3rem] resize-none border-0 bg-transparent p-1 text-sm shadow-none focus-visible:ring-0"
+              className="min-h-[3rem] resize-none border-0 bg-transparent p-1 text-sm shadow-none backdrop-blur-none focus-visible:ring-0"
             />
             <div className="mt-1 flex items-center justify-end">
               <Button

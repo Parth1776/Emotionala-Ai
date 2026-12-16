@@ -112,7 +112,7 @@ function Avatar({ initial, url }: { initial: string; url: string | null }) {
       className="size-8 shrink-0 rounded-full object-cover"
     />
   ) : (
-    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
+    <span className="grid size-8 shrink-0 place-items-center rounded-full border border-border bg-secondary text-sm font-medium text-foreground shadow-xs">
       {initial}
     </span>
   );
@@ -201,8 +201,10 @@ function ConversationRow({
   return (
     <div
       className={cn(
-        "group relative flex items-center rounded-lg transition-colors hover:bg-sidebar-accent",
-        isActive && "bg-sidebar-accent",
+        "group relative flex items-center rounded-lg border transition-all",
+        isActive
+          ? "border-border bg-sidebar-accent shadow-quiet"
+          : "border-transparent hover:bg-sidebar-accent/55",
       )}
     >
       <Link
@@ -210,8 +212,8 @@ function ConversationRow({
         params={{ conversationId: conv.id }}
         onClick={onNavigate}
         className={cn(
-          "min-w-0 flex-1 truncate py-1.5 pl-3 pr-1 text-sm text-muted-foreground transition-colors group-hover:text-foreground",
-          isActive && "text-foreground",
+          "min-w-0 flex-1 truncate py-1.5 pl-3 pr-1 text-sm text-sidebar-foreground transition-colors group-hover:text-foreground",
+          isActive && "font-medium text-sidebar-accent-foreground",
         )}
       >
         {conv.title}
@@ -224,7 +226,7 @@ function ConversationRow({
             aria-label={`Conversation options for ${conv.title}`}
             title="Conversation options"
             className={cn(
-              "mr-1 grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-opacity hover:bg-background/50 hover:text-foreground focus-visible:opacity-100 data-[state=open]:opacity-100",
+              "mr-1 grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-all hover:bg-secondary/80 hover:text-foreground focus-visible:opacity-100 data-[state=open]:opacity-100",
               isActive ? "opacity-90" : "opacity-75 lg:opacity-45 lg:group-hover:opacity-100",
             )}
           >
@@ -234,7 +236,7 @@ function ConversationRow({
         <DropdownMenuContent
           align="end"
           side="bottom"
-          className="w-44 rounded-xl border border-border bg-popover p-1 shadow-lg"
+          className="w-44 rounded-xl border border-border bg-popover/92 p-1 backdrop-blur-xl shadow-lift"
         >
           <DropdownMenuItem
             className="gap-2.5 rounded-lg py-2 text-sm"
@@ -679,10 +681,10 @@ function AppShell() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-screen overflow-hidden">
       <aside
         className={cn(
-          "hidden h-screen shrink-0 border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:block",
+          "hidden h-screen shrink-0 border-r border-sidebar-border bg-sidebar backdrop-blur-xl transition-[width] duration-200 lg:block",
           collapsed ? "w-14" : "w-64",
         )}
       >
@@ -695,14 +697,17 @@ function AppShell() {
       </aside>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="w-72 bg-sidebar p-0">
+        <SheetContent
+          side="left"
+          className="w-72 border-sidebar-border bg-sidebar/95 p-0 backdrop-blur-2xl"
+        >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SidebarBody onNavigate={() => setMenuOpen(false)} onSignOut={handleSignOut} />
         </SheetContent>
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 py-3 backdrop-blur lg:justify-end lg:px-8">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-background/70 px-4 py-3 backdrop-blur-xl lg:justify-end lg:px-8">
           <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"

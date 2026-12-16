@@ -187,11 +187,11 @@ function GoogleSlideButton({
           triggerContinue();
         }
       }}
-      className="group relative flex h-11 w-full cursor-pointer touch-none select-none items-center justify-center overflow-hidden rounded-full border border-border bg-surface/90 px-2 text-sm font-medium text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-50"
+      className="group relative flex h-11 w-full cursor-pointer touch-none select-none items-center justify-center overflow-hidden rounded-full border border-border bg-card/75 px-2 text-sm font-medium text-foreground backdrop-blur-md shadow-quiet transition-all hover:border-ring/35 hover:bg-secondary/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-50"
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-accent/15"
+        className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-secondary/90"
         style={{
           width: offsetPx > 0 ? `${offsetPx + 36}px` : "0px",
           transition: dragging ? "none" : "width 200ms cubic-bezier(0.22, 1, 0.36, 1)",
@@ -333,7 +333,7 @@ function AuthPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col">
       <header className="flex h-16 items-center justify-between px-5 sm:px-8">
         <Link to="/">
           <Wordmark />
@@ -345,7 +345,7 @@ function AuthPage() {
           <h1 className="display-heading text-3xl text-foreground">
             {mode === "signin" ? "Welcome back" : "Create your account"}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-sm leading-relaxed text-text-secondary">
             Conversations here are private to your account. You control what is stored and what is
             remembered.
           </p>

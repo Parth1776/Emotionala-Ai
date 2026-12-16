@@ -65,7 +65,7 @@ function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col">
       <header className="flex h-16 items-center justify-between px-5 sm:px-8">
         <Link to="/">
           <Wordmark />
@@ -76,7 +76,7 @@ function ForgotPasswordPage() {
       <main className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
         <div className="w-full max-w-md">
           <h1 className="display-heading text-3xl text-foreground">Forgot your password?</h1>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 text-sm leading-relaxed text-text-secondary">
             No worries. Enter your registered email address and we&apos;ll send you a password reset
             link.
           </p>
