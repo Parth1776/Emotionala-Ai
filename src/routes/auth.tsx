@@ -1,5 +1,5 @@
-/** Authentication route supporting Email/Password sign-in, sign-up, and Google Sign-In. */
-import { useCallback, useEffect, useRef, useState } from "react";
+/** Authentication route supporting Email/Password sign-in, sign-up, password recovery, and Google Sign-In. */
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,51 +12,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 const DEFAULT_GOOGLE_CLIENT_ID =
   "288316785559-g71b68v831cost16v2g7g0htq90etvlm.apps.googleusercontent.com";
-
-type GoogleCredentialResponse = {
-  credential?: string;
-};
-
-type GoogleAccountsIdApi = {
-  initialize: (config: {
-    client_id: string;
-    nonce?: string;
-    ux_mode?: "popup" | "redirect";
-    callback: (response: GoogleCredentialResponse) => void;
-  }) => void;
-  renderButton: (
-    parent: HTMLElement,
-    options: {
-      theme?: "outline" | "filled_blue" | "filled_black";
-      size?: "large" | "medium" | "small";
-      text?: "signin_with" | "signup_with" | "continue_with" | "signin";
-      shape?: "rectangular" | "pill" | "circle" | "square";
-      width?: number;
-      logo_alignment?: "left" | "center";
-    },
-  ) => void;
-};
-
-declare global {
-  interface Window {
-    google?: {
-      accounts?: {
-        id?: GoogleAccountsIdApi;
-      };
-    };
-  }
-}
-
-async function createNoncePair(): Promise<{ rawNonce: string; hashedNonce: string }> {
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  const rawNonce = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawNonce));
-  const hashedNonce = Array.from(new Uint8Array(digest), (b) =>
-    b.toString(16).padStart(2, "0"),
-  ).join("");
-  return { rawNonce, hashedNonce };
-}
+const GOOGLE_NONCE_STORAGE_KEY = "emotionala-google-oauth-nonce";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -78,6 +34,42 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+async function createNoncePair(): Promise<{ rawNonce: string; hashedNonce: string }> {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  const rawNonce = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawNonce));
+  const hashedNonce = Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+  return { rawNonce, hashedNonce };
+}
+
+function GoogleGlyph() {
+  return (
+    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white shadow-xs">
+      <svg className="size-3.5" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          fill="#4285F4"
+          d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65Z"
+        />
+        <path
+          fill="#34A853"
+          d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3a7.17 7.17 0 0 1-10.67-3.77H1.4v3.09A12 12 0 0 0 12 24Z"
+        />
+        <path
+          fill="#FBBC05"
+          d="M5.39 14.32A7.19 7.19 0 0 1 5 12c0-.8.14-1.59.39-2.32V6.59H1.4A12 12 0 0 0 0 12c0 1.94.46 3.77 1.4 5.41l3.99-3.09Z"
+        />
+        <path
+          fill="#EA4335"
+          d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.4 6.59l3.99 3.09A7.16 7.16 0 0 1 12 4.75Z"
+        />
+      </svg>
+    </span>
+  );
+}
+
 function AuthPage() {
   const navigate = useNavigate();
   const { session, loading } = useAuth();
@@ -86,119 +78,43 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [gisReady, setGisReady] = useState(false);
-  const googleBtnRef = useRef<HTMLDivElement>(null);
-  const rawNonceRef = useRef<string>("");
-  const gisInitializedRef = useRef(false);
-
-  const googleClientId =
-    import.meta.env["VITE_GOOGLE_CLIENT_ID"]?.trim() || DEFAULT_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
     if (!loading && session) navigate({ to: "/app/chat" });
   }, [loading, session, navigate]);
 
-  const handleGoogleCredential = useCallback(
-    async (response: GoogleCredentialResponse) => {
-      const token = response.credential;
-      if (!token) return;
-      setBusy(true);
-      try {
-        const { error } = await supabase.auth.signInWithIdToken({
-          provider: "google",
-          token,
-          nonce: rawNonceRef.current,
-        });
-        if (error) throw error;
-        navigate({ to: "/app/chat" });
-      } catch (error) {
-        toast.error(
-          error instanceof Error
-            ? error.message
-            : "Google sign-in didn't complete. Please try again.",
-        );
-      } finally {
-        setBusy(false);
-      }
-    },
-    [navigate],
-  );
-
+  // Complete direct Google OpenID Connect callback when returned to /auth#id_token=...
   useEffect(() => {
-    if (!googleClientId || typeof window === "undefined") return;
-    let cancelled = false;
-    let rafId: number | undefined;
+    if (typeof window === "undefined" || !window.location.hash.includes("id_token=")) return;
+    const hashParams = new URLSearchParams(window.location.hash.slice(1));
+    const idToken = hashParams.get("id_token");
+    if (!idToken) return;
 
-    const initGoogleButton = async () => {
-      const api = window.google?.accounts?.id;
-      const container = googleBtnRef.current;
-      if (!api || !container || cancelled || gisInitializedRef.current) return;
+    const rawNonce = window.sessionStorage.getItem(GOOGLE_NONCE_STORAGE_KEY) ?? undefined;
+    window.sessionStorage.removeItem(GOOGLE_NONCE_STORAGE_KEY);
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
 
-      const { rawNonce, hashedNonce } = await createNoncePair();
-      if (cancelled || gisInitializedRef.current) return;
-      gisInitializedRef.current = true;
-      rawNonceRef.current = rawNonce;
-
-      const isDark = document.documentElement.classList.contains("dark");
-      api.initialize({
-        client_id: googleClientId,
-        nonce: hashedNonce,
-        ux_mode: "popup",
-        callback: handleGoogleCredential,
+    setBusy(true);
+    supabase.auth
+      .signInWithIdToken({
+        provider: "google",
+        token: idToken,
+        ...(rawNonce ? { nonce: rawNonce } : {}),
+      })
+      .then(({ error }) => {
+        if (error) {
+          toast.error(error.message || "Google sign-in didn't complete. Please try again.");
+          return;
+        }
+        navigate({ to: "/app/chat" });
+      })
+      .catch(() => {
+        toast.error("Google sign-in didn't complete. Please try again.");
+      })
+      .finally(() => {
+        setBusy(false);
       });
-
-      const parentWidth = container.parentElement?.clientWidth ?? 360;
-      api.renderButton(container, {
-        theme: isDark ? "filled_black" : "outline",
-        size: "large",
-        text: "continue_with",
-        shape: "pill",
-        width: Math.min(360, Math.max(240, parentWidth)),
-      });
-      setGisReady(true);
-    };
-
-    const scheduleInit = () => {
-      rafId = window.requestAnimationFrame(() => {
-        void initGoogleButton();
-      });
-    };
-
-    if (window.google?.accounts?.id) {
-      scheduleInit();
-      return () => {
-        cancelled = true;
-        if (rafId !== undefined) window.cancelAnimationFrame(rafId);
-      };
-    }
-
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[src="https://accounts.google.com/gsi/client"]',
-    );
-    const script = existing ?? document.createElement("script");
-    if (!existing) {
-      script.src = "https://accounts.google.com/gsi/client";
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
-
-    const onLoad = () => {
-      scheduleInit();
-    };
-    const onError = () => {
-      if (!cancelled) setGisReady(false);
-    };
-    script.addEventListener("load", onLoad);
-    script.addEventListener("error", onError);
-
-    return () => {
-      cancelled = true;
-      if (rafId !== undefined) window.cancelAnimationFrame(rafId);
-      script.removeEventListener("load", onLoad);
-      script.removeEventListener("error", onError);
-    };
-  }, [googleClientId, handleGoogleCredential]);
+  }, [navigate]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -233,6 +149,30 @@ function AuthPage() {
 
   async function handleGoogle() {
     setBusy(true);
+
+    if (import.meta.env["VITE_GOOGLE_DIRECT_OAUTH"] === "true") {
+      try {
+        const { rawNonce, hashedNonce } = await createNoncePair();
+        window.sessionStorage.setItem(GOOGLE_NONCE_STORAGE_KEY, rawNonce);
+        const clientId =
+          import.meta.env["VITE_GOOGLE_CLIENT_ID"]?.trim() || DEFAULT_GOOGLE_CLIENT_ID;
+        const params = new URLSearchParams({
+          client_id: clientId,
+          redirect_uri: `${window.location.origin}/auth`,
+          response_type: "id_token",
+          scope: "openid email profile",
+          nonce: hashedNonce,
+          prompt: "select_account",
+        });
+        window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+        return;
+      } catch {
+        setBusy(false);
+        toast.error("Could not start Google sign-in. Please try again.");
+        return;
+      }
+    }
+
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -298,6 +238,16 @@ function AuthPage() {
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete={mode === "signin" ? "current-password" : "new-password"}
               />
+              {mode === "signin" && (
+                <div className="flex justify-end pt-0.5">
+                  <Link
+                    to="/forgot-password"
+                    className="text-xs text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+              )}
             </div>
             <Button type="submit" className="w-full rounded-full" disabled={busy}>
               {mode === "signin" ? "Sign in" : "Create account"}
@@ -307,34 +257,18 @@ function AuthPage() {
               <span className="text-xs text-muted-foreground">or</span>
               <span className="hairline flex-1" />
             </div>
-            <div className="space-y-2">
-              <div
-                ref={googleBtnRef}
-                className="flex justify-center"
-                style={gisReady ? { minHeight: 42 } : { height: 0, overflow: "hidden", opacity: 0 }}
-              />
-              {!gisReady && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full rounded-full"
-                  onClick={handleGoogle}
-                  disabled={busy}
-                >
-                  Continue with Google
-                </Button>
-              )}
-              {gisReady && (
-                <button
-                  type="button"
-                  onClick={handleGoogle}
-                  disabled={busy}
-                  className="block w-full text-center text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                >
-                  Use standard redirect sign-in instead
-                </button>
-              )}
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="relative w-full justify-center rounded-full border-border bg-surface/90 py-5 text-sm font-medium text-foreground hover:bg-surface"
+              onClick={handleGoogle}
+              disabled={busy}
+            >
+              <span className="absolute left-2.5 flex items-center">
+                <GoogleGlyph />
+              </span>
+              <span>Continue with Google</span>
+            </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
