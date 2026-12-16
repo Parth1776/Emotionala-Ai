@@ -1,5 +1,5 @@
 /** Authentication route supporting Email/Password sign-in, sign-up, password recovery, and Google Sign-In. */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -47,8 +47,8 @@ async function createNoncePair(): Promise<{ rawNonce: string; hashedNonce: strin
 
 function GoogleGlyph() {
   return (
-    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-white shadow-xs">
-      <svg className="size-3.5" viewBox="0 0 24 24" aria-hidden="true">
+    <span className="grid size-7 shrink-0 place-items-center rounded-full bg-white shadow-xs">
+      <svg className="size-4" viewBox="0 0 24 24" aria-hidden="true">
         <path
           fill="#4285F4"
           d="M23.49 12.27c0-.79-.07-1.55-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65Z"
@@ -67,6 +67,153 @@ function GoogleGlyph() {
         />
       </svg>
     </span>
+  );
+}
+
+const SLIDE_TRIGGER_THRESHOLD = 0.68;
+
+function GoogleSlideButton({
+  disabled,
+  onContinue,
+}: {
+  disabled: boolean;
+  onContinue: () => void;
+}) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const startXRef = useRef(0);
+  const movedRef = useRef(false);
+  const draggingRef = useRef(false);
+  const triggeredRef = useRef(false);
+  const timeoutRef = useRef<number | undefined>(undefined);
+  const maxTravelRef = useRef(0);
+  const [dragging, setDragging] = useState(false);
+  const [offsetPx, setOffsetPx] = useState(0);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    if (!disabled) {
+      triggeredRef.current = false;
+      setDragging(false);
+      setOffsetPx(0);
+      setProgress(0);
+    }
+  }, [disabled]);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  function measureMaxTravel(): number {
+    const width = trackRef.current?.clientWidth ?? 320;
+    // Track padding (8px each side) + handle width (28px)
+    return Math.max(1, width - 44);
+  }
+
+  function triggerContinue() {
+    if (disabled || triggeredRef.current) return;
+    triggeredRef.current = true;
+    const maxTravel = measureMaxTravel();
+    setDragging(false);
+    setOffsetPx(maxTravel);
+    setProgress(1);
+    timeoutRef.current = window.setTimeout(() => onContinue(), 130);
+  }
+
+  function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (disabled || event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    startXRef.current = event.clientX;
+    movedRef.current = false;
+    draggingRef.current = true;
+    maxTravelRef.current = measureMaxTravel();
+    setDragging(true);
+  }
+
+  function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!draggingRef.current || disabled) return;
+    const delta = event.clientX - startXRef.current;
+    if (Math.abs(delta) > 6) movedRef.current = true;
+    const maxTravel = maxTravelRef.current || measureMaxTravel();
+    const clamped = Math.max(0, Math.min(maxTravel, delta));
+    setOffsetPx(clamped);
+    setProgress(clamped / maxTravel);
+  }
+
+  function handlePointerUp(event: React.PointerEvent<HTMLDivElement>) {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setDragging(false);
+
+    if (!movedRef.current) {
+      triggerContinue();
+      return;
+    }
+
+    const maxTravel = maxTravelRef.current || measureMaxTravel();
+    if (offsetPx / maxTravel >= SLIDE_TRIGGER_THRESHOLD) {
+      triggerContinue();
+    } else {
+      setOffsetPx(0);
+      setProgress(0);
+    }
+  }
+
+  function handlePointerCancel() {
+    draggingRef.current = false;
+    setDragging(false);
+    setOffsetPx(0);
+    setProgress(0);
+  }
+
+  return (
+    <div
+      ref={trackRef}
+      role="button"
+      tabIndex={disabled ? -1 : 0}
+      aria-label="Continue with Google (click or slide right)"
+      aria-disabled={disabled}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " " || event.key === "ArrowRight") {
+          event.preventDefault();
+          triggerContinue();
+        }
+      }}
+      className="group relative flex h-11 w-full cursor-pointer touch-none select-none items-center justify-center overflow-hidden rounded-full border border-border bg-surface/90 px-2 text-sm font-medium text-foreground transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-50"
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-accent/15"
+        style={{
+          width: offsetPx > 0 ? `${offsetPx + 36}px` : "0px",
+          transition: dragging ? "none" : "width 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-2 flex items-center"
+        style={{
+          transform: `translateX(${offsetPx}px)`,
+          transition: dragging ? "none" : "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)",
+        }}
+      >
+        <GoogleGlyph />
+      </span>
+      <span
+        className="pointer-events-none relative z-10 transition-opacity duration-150"
+        style={{ opacity: Math.max(0.25, 1 - progress * 0.75) }}
+      >
+        {disabled ? "Opening Google…" : "Continue with Google"}
+      </span>
+    </div>
   );
 }
 
@@ -257,18 +404,7 @@ function AuthPage() {
               <span className="text-xs text-muted-foreground">or</span>
               <span className="hairline flex-1" />
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="relative w-full justify-center rounded-full border-border bg-surface/90 py-5 text-sm font-medium text-foreground hover:bg-surface"
-              onClick={handleGoogle}
-              disabled={busy}
-            >
-              <span className="absolute left-2.5 flex items-center">
-                <GoogleGlyph />
-              </span>
-              <span>Continue with Google</span>
-            </Button>
+            <GoogleSlideButton disabled={busy} onContinue={handleGoogle} />
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
