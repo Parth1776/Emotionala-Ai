@@ -67,7 +67,10 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
   }, [conversationId]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    bottomRef.current?.scrollIntoView({
+      behavior: streamed ? "auto" : "smooth",
+      block: "end",
+    });
   }, [messages.data?.length, streamed, pendingUser]);
 
   const send = useMutation({
@@ -103,14 +106,43 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
       setDraft("");
       setStreamed("");
     },
-    onError: (error: Error) => toast.error(error.message),
-    onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["messages", conversationId] });
-      await queryClient.invalidateQueries({ queryKey: ["conversation", conversationId] });
-      await queryClient.invalidateQueries({ queryKey: ["conversations"] });
+    onSuccess: (replyText, content) => {
+      const now = new Date().toISOString();
+      queryClient.setQueryData<Message[]>(["messages", conversationId], (prev = []) => [
+        ...prev,
+        {
+          id: `temp-user-${Date.now()}`,
+          role: "user",
+          content,
+          created_at: now,
+        },
+        ...(replyText.trim()
+          ? [
+              {
+                id: `temp-assistant-${Date.now()}`,
+                role: "assistant",
+                content: replyText,
+                created_at: now,
+              },
+            ]
+          : []),
+      ]);
       setPendingUser(null);
       setStreamed("");
       composerRef.current?.focus();
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+      setPendingUser(null);
+      setStreamed("");
+      composerRef.current?.focus();
+    },
+    onSettled: () => {
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["messages", conversationId] }),
+        queryClient.invalidateQueries({ queryKey: ["conversation", conversationId] }),
+        queryClient.invalidateQueries({ queryKey: ["conversations"] }),
+      ]);
     },
   });
 

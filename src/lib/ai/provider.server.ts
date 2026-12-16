@@ -31,8 +31,8 @@ export type AIExecutionDeps = {
 };
 
 const GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_GROQ_CHAT_MODEL = "openai/gpt-oss-120b";
-const DEFAULT_GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b";
+const DEFAULT_GROQ_CHAT_MODEL = "openai/gpt-oss-20b";
+const DEFAULT_GROQ_FALLBACK_MODEL = "openai/gpt-oss-120b";
 const DEFAULT_GROQ_SECONDARY_FALLBACK_MODEL = "qwen/qwen3.8-27b";
 
 const GEMINI_CHAT_COMPLETIONS_URL =
@@ -99,7 +99,7 @@ export function resolveProviderCandidates(
     const models =
       purpose === "memory"
         ? uniqueModels([
-            env["GROQ_MEMORY_MODEL"] || env["GROQ_FALLBACK_MODEL"] || DEFAULT_GROQ_FALLBACK_MODEL,
+            env["GROQ_MEMORY_MODEL"] || DEFAULT_GROQ_CHAT_MODEL,
             DEFAULT_GROQ_SECONDARY_FALLBACK_MODEL,
           ])
         : uniqueModels([

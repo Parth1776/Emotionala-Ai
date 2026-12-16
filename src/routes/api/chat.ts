@@ -8,6 +8,7 @@ import {
   mockRiskService,
 } from "@/lib/ml/mock-services";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
+import { scheduleBackgroundTask } from "@/lib/ai/background.server";
 import { createLLMService } from "@/lib/ai/llm.server";
 import { createMemoryService } from "@/lib/ai/memory.server";
 import { AIProviderError, describeSanitizedError } from "@/lib/ai/provider.server";
@@ -55,40 +56,44 @@ export const Route = createFileRoute("/api/chat")({
         if (!content || !conversationId) return json({ error: "Invalid request" }, 400);
         if (content.length > 8000) return json({ error: "Message is too long" }, 400);
 
-        const { data: conversation } = await supabase
-          .from("conversations")
-          .select("id, interaction_mode")
-          .eq("id", conversationId)
-          .maybeSingle();
+        const [
+          { data: conversation },
+          { data: profile },
+          { data: safetyPlan },
+          { data: memories },
+          { data: history },
+        ] = await Promise.all([
+          supabase
+            .from("conversations")
+            .select("id, interaction_mode")
+            .eq("id", conversationId)
+            .maybeSingle(),
+          supabase
+            .from("profiles")
+            .select(
+              "display_name, communication_style, memory_enabled, store_conversations, interaction_priorities, interaction_notes",
+            )
+            .eq("id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("safety_plans")
+            .select("safety_mode_enabled")
+            .eq("user_id", user.id)
+            .maybeSingle(),
+          supabase
+            .from("memories")
+            .select("category, content")
+            .eq("user_id", user.id)
+            .order("updated_at", { ascending: false })
+            .limit(25),
+          supabase
+            .from("messages")
+            .select("role, content")
+            .eq("conversation_id", conversationId)
+            .order("created_at", { ascending: true })
+            .limit(40),
+        ]);
         if (!conversation) return json({ error: "Conversation not found" }, 404);
-
-        const [{ data: profile }, { data: safetyPlan }, { data: memories }, { data: history }] =
-          await Promise.all([
-            supabase
-              .from("profiles")
-              .select(
-                "display_name, communication_style, memory_enabled, store_conversations, interaction_priorities, interaction_notes",
-              )
-              .eq("id", user.id)
-              .maybeSingle(),
-            supabase
-              .from("safety_plans")
-              .select("safety_mode_enabled")
-              .eq("user_id", user.id)
-              .maybeSingle(),
-            supabase
-              .from("memories")
-              .select("category, content")
-              .eq("user_id", user.id)
-              .order("updated_at", { ascending: false })
-              .limit(25),
-            supabase
-              .from("messages")
-              .select("role, content")
-              .eq("conversation_id", conversationId)
-              .order("created_at", { ascending: true })
-              .limit(40),
-          ]);
 
         const memoryEnabled = profile?.memory_enabled ?? true;
         const communicationStyle = profile?.communication_style ?? "conversational";
@@ -108,56 +113,63 @@ export const Route = createFileRoute("/api/chat")({
         const safetyModeAllowed = safetyPlan?.safety_mode_enabled ?? true;
         const mode = policy.mode === "safety" && safetyModeAllowed ? "safety" : "normal";
 
-        const { data: userMessage, error: insertError } = await supabase
-          .from("messages")
-          .insert({
-            conversation_id: conversationId,
-            user_id: user.id,
-            role: "user",
-            content,
-          })
-          .select("id")
-          .single();
-        if (insertError) {
-          console.error("Failed to store user message", insertError);
-          return json({ error: "Could not save your message" }, 500);
-        }
-
-        // Model outputs are stored separately from user-visible content.
-        const { error: stateError } = await supabase.from("emotional_states").insert({
-          user_id: user.id,
-          conversation_id: conversationId,
-          message_id: userMessage.id,
-          signals: emotion.emotion,
-          intensity: emotion.intensity,
-          confidence: emotion.confidence,
-          source: emotion.source,
-        });
-        if (stateError) console.error("Failed to store emotional state", stateError);
-
-        if (mode === "safety") {
-          await supabase
-            .from("audit_logs")
+        const persistUserTurnPromise = (async () => {
+          const { data: userMessage, error: insertError } = await supabase
+            .from("messages")
             .insert({
+              conversation_id: conversationId,
               user_id: user.id,
-              action: "safety_mode_engaged",
-              detail: {
-                conversation_id: conversationId,
-                distress_level: risk.distress_level,
-                source: risk.source,
-              },
+              role: "user",
+              content,
             })
-            .then(({ error }) => {
-              if (error) console.error("Failed to write audit log", error);
-            });
-        }
+            .select("id")
+            .single();
+          if (insertError) {
+            console.error("Failed to store user message", insertError);
+            return false;
+          }
 
-        if (conversation.interaction_mode !== mode) {
-          await supabase
-            .from("conversations")
-            .update({ interaction_mode: mode })
-            .eq("id", conversationId);
-        }
+          await Promise.all([
+            supabase
+              .from("emotional_states")
+              .insert({
+                user_id: user.id,
+                conversation_id: conversationId,
+                message_id: userMessage.id,
+                signals: emotion.emotion,
+                intensity: emotion.intensity,
+                confidence: emotion.confidence,
+                source: emotion.source,
+              })
+              .then(({ error }) => {
+                if (error) console.error("Failed to store emotional state", error);
+              }),
+            mode === "safety"
+              ? supabase
+                  .from("audit_logs")
+                  .insert({
+                    user_id: user.id,
+                    action: "safety_mode_engaged",
+                    detail: {
+                      conversation_id: conversationId,
+                      distress_level: risk.distress_level,
+                      source: risk.source,
+                    },
+                  })
+                  .then(({ error }) => {
+                    if (error) console.error("Failed to write audit log", error);
+                  })
+              : Promise.resolve(),
+            conversation.interaction_mode !== mode
+              ? supabase
+                  .from("conversations")
+                  .update({ interaction_mode: mode })
+                  .eq("id", conversationId)
+              : Promise.resolve(),
+          ]);
+
+          return true;
+        })();
 
         const systemPrompt = buildSystemPrompt({
           displayName: profile?.display_name?.trim().split(/\s+/)[0] ?? null,
@@ -222,48 +234,57 @@ export const Route = createFileRoute("/api/chat")({
               console.error("Streaming failed", error);
             } finally {
               reader.releaseLock();
+              await persistUserTurnPromise;
               if (full.trim()) {
-                const { error: assistantError } = await supabase.from("messages").insert({
-                  conversation_id: conversationId,
-                  user_id: user.id,
-                  role: "assistant",
-                  content: full,
-                  model_metadata: {
-                    interaction_mode: mode,
-                    strategy: policy.strategy,
-                    policy_source: policy.source,
-                    risk_source: risk.source,
-                    intent: intent.intent,
-                  },
-                });
-                if (assistantError) console.error("Failed to store reply", assistantError);
-                await supabase
-                  .from("conversations")
-                  .update({ updated_at: new Date().toISOString() })
-                  .eq("id", conversationId);
+                await Promise.all([
+                  supabase
+                    .from("messages")
+                    .insert({
+                      conversation_id: conversationId,
+                      user_id: user.id,
+                      role: "assistant",
+                      content: full,
+                      model_metadata: {
+                        interaction_mode: mode,
+                        strategy: policy.strategy,
+                        policy_source: policy.source,
+                        risk_source: risk.source,
+                        intent: intent.intent,
+                      },
+                    })
+                    .then(({ error: assistantError }) => {
+                      if (assistantError) console.error("Failed to store reply", assistantError);
+                    }),
+                  supabase
+                    .from("conversations")
+                    .update({ updated_at: new Date().toISOString() })
+                    .eq("id", conversationId),
+                ]);
 
-                // Selective long-term memory: runs after the reply, never blocks it.
+                controller.close();
+
+                // Selective long-term memory: runs in background after closing the stream.
                 if (memoryEnabled) {
-                  try {
-                    const { candidates } = await createMemoryService().propose({
-                      text: content,
-                      assistantReply: full,
-                      existing: memories ?? [],
-                    });
-                    if (candidates.length) {
-                      const { error: memoryError } = await supabase.from("memories").insert(
-                        candidates.map((candidate) => ({
-                          user_id: user.id,
-                          category: candidate.category,
-                          content: candidate.content,
-                          source_conversation_id: conversationId,
-                        })),
-                      );
-                      if (memoryError) console.error("Failed to store memories", memoryError);
-                    }
-                  } catch (error) {
-                    console.error("Memory extraction failed", describeSanitizedError(error));
-                  }
+                  scheduleBackgroundTask(
+                    (async () => {
+                      const { candidates } = await createMemoryService().propose({
+                        text: content,
+                        assistantReply: full,
+                        existing: memories ?? [],
+                      });
+                      if (candidates.length) {
+                        const { error: memoryError } = await supabase.from("memories").insert(
+                          candidates.map((candidate) => ({
+                            user_id: user.id,
+                            category: candidate.category,
+                            content: candidate.content,
+                            source_conversation_id: conversationId,
+                          })),
+                        );
+                        if (memoryError) console.error("Failed to store memories", memoryError);
+                      }
+                    })(),
+                  );
                 }
               } else {
                 controller.enqueue(
@@ -271,8 +292,8 @@ export const Route = createFileRoute("/api/chat")({
                     "I wasn't able to put a reply together just then. Could you try sending that again?",
                   ),
                 );
+                controller.close();
               }
-              controller.close();
             }
           },
           cancel: (reason) => replyStream.cancel(reason),

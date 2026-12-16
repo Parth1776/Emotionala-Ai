@@ -46,5 +46,5 @@ npm run build
 
 - `VITE_SUPABASE_URL` / `SUPABASE_URL` — Supabase project URL
 - `VITE_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_PUBLISHABLE_KEY` — Supabase publishable/anon key
-- `GROQ_API_KEY` — free server-side LLM API key from [Groq Console](https://console.groq.com/keys) (no credit card required; defaults to `openai/gpt-oss-120b` with automatic fallback to `openai/gpt-oss-20b` / `qwen/qwen3.8-27b`)
+- `GROQ_API_KEY` — free server-side LLM API key from [Groq Console](https://console.groq.com/keys) (no credit card required; defaults to `openai/gpt-oss-20b` for low-latency chat with automatic fallback to `openai/gpt-oss-120b` / `qwen/qwen3.8-27b`)
 - `GEMINI_API_KEY` _(optional)_ — secondary free fallback key from [Google AI Studio](https://aistudio.google.com/apikey) (no credit card required; defaults to `gemini-3.8-flash`)

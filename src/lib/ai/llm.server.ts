@@ -24,7 +24,7 @@ export function createLLMService(deps?: AIExecutionDeps): LLMService {
         buildBody: () => ({
           stream: true,
           temperature: 0.7,
-          max_completion_tokens: 700,
+          max_completion_tokens: 450,
           messages: [
             { role: "system", content: systemPrompt },
             ...messages.map((message) => ({ role: message.role, content: message.content })),

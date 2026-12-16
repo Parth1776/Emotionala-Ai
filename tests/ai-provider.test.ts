@@ -57,8 +57,8 @@ test("resolves Groq free-tier defaults and ignores legacy OpenAI variables", () 
   assert.deepEqual(
     groqChat.map((c) => ({ provider: c.provider, model: c.model })),
     [
-      { provider: "groq", model: "openai/gpt-oss-120b" },
       { provider: "groq", model: "openai/gpt-oss-20b" },
+      { provider: "groq", model: "openai/gpt-oss-120b" },
       { provider: "groq", model: "qwen/qwen3.8-27b" },
     ],
   );
@@ -165,11 +165,7 @@ test("retries bounded 429 rate limits and falls back automatically to next free 
   const text = await readStream(stream);
 
   assert.equal(text, "Fallback reply worked.");
-  assert.deepEqual(modelsSeen, [
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-120b",
-    "openai/gpt-oss-20b",
-  ]);
+  assert.deepEqual(modelsSeen, ["openai/gpt-oss-20b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"]);
   assert.deepEqual(sleepCalls, [1000]);
 });
 
