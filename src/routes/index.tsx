@@ -67,7 +67,7 @@ function Landing() {
         <section className="relative overflow-hidden">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(52,72,91,0.34),transparent)]"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_50%_0%,color-mix(in_srgb,var(--surface-elevated)_70%,transparent),transparent)]"
           />
           <div className="relative mx-auto w-full max-w-4xl px-5 py-24 text-center sm:px-8 sm:py-32">
             <p className="eyebrow fade-rise">Emotionally adaptive AI</p>

@@ -684,7 +684,7 @@ function AppShell() {
     <div className="flex h-screen overflow-hidden">
       <aside
         className={cn(
-          "hidden h-screen shrink-0 border-r border-sidebar-border bg-sidebar backdrop-blur-2xl shadow-[inset_-1px_0_0_rgba(156,181,201,0.08)] transition-[width] duration-200 lg:block",
+          "hidden h-screen shrink-0 border-r border-sidebar-border bg-sidebar backdrop-blur-2xl dark:shadow-[inset_-1px_0_0_rgba(156,181,201,0.08)] transition-[width] duration-200 lg:block",
           collapsed ? "w-14" : "w-64",
         )}
       >
@@ -707,7 +707,7 @@ function AppShell() {
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface/50 px-4 py-3 backdrop-blur-2xl shadow-[inset_0_-1px_0_rgba(156,181,201,0.08)] lg:justify-end lg:px-8">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface/50 px-4 py-3 backdrop-blur-2xl dark:shadow-[inset_0_-1px_0_rgba(156,181,201,0.08)] lg:justify-end lg:px-8">
           <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
