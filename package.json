@@ -1,5 +1,6 @@
 {
   "name": "emotionala-ai",
+  "description": "Emotionally adaptive AI conversational platform.",
   "private": true,
   "sideEffects": false,
   "type": "module",
