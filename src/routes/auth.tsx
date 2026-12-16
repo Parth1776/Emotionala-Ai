@@ -1,14 +1,63 @@
-/** Authentication route supporting Email/Password sign-in, sign-up, and Google OAuth. */
-import { useEffect, useState } from "react";
+/** Authentication route supporting Email/Password sign-in, sign-up, and Google Sign-In. */
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/lib/theme";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Wordmark } from "@/components/Wordmark";
 import { ThemeToggle } from "@/components/ThemeToggle";
+
+const DEFAULT_GOOGLE_CLIENT_ID =
+  "288316785559-g71b68v831cost16v2g7g0htq90etvlm.apps.googleusercontent.com";
+
+type GoogleCredentialResponse = {
+  credential?: string;
+};
+
+type GoogleAccountsIdApi = {
+  initialize: (config: {
+    client_id: string;
+    nonce?: string;
+    ux_mode?: "popup" | "redirect";
+    callback: (response: GoogleCredentialResponse) => void;
+  }) => void;
+  renderButton: (
+    parent: HTMLElement,
+    options: {
+      theme?: "outline" | "filled_blue" | "filled_black";
+      size?: "large" | "medium" | "small";
+      text?: "signin_with" | "signup_with" | "continue_with" | "signin";
+      shape?: "rectangular" | "pill" | "circle" | "square";
+      width?: number;
+      logo_alignment?: "left" | "center";
+    },
+  ) => void;
+};
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: GoogleAccountsIdApi;
+      };
+    };
+  }
+}
+
+async function createNoncePair(): Promise<{ rawNonce: string; hashedNonce: string }> {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  const rawNonce = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawNonce));
+  const hashedNonce = Array.from(new Uint8Array(digest), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+  return { rawNonce, hashedNonce };
+}
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -33,15 +82,119 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const { session, loading } = useAuth();
+  const { theme } = useTheme();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [gisReady, setGisReady] = useState(false);
+  const googleBtnRef = useRef<HTMLDivElement>(null);
+  const rawNonceRef = useRef<string>("");
+
+  const googleClientId =
+    import.meta.env["VITE_GOOGLE_CLIENT_ID"]?.trim() || DEFAULT_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
     if (!loading && session) navigate({ to: "/app/chat" });
   }, [loading, session, navigate]);
+
+  const handleGoogleCredential = useCallback(
+    async (response: GoogleCredentialResponse) => {
+      const token = response.credential;
+      if (!token) return;
+      setBusy(true);
+      try {
+        const { error } = await supabase.auth.signInWithIdToken({
+          provider: "google",
+          token,
+          nonce: rawNonceRef.current,
+        });
+        if (error) throw error;
+        navigate({ to: "/app/chat" });
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Google sign-in didn't complete. Please try again.",
+        );
+      } finally {
+        setBusy(false);
+      }
+    },
+    [navigate],
+  );
+
+  useEffect(() => {
+    if (!googleClientId || typeof window === "undefined") return;
+    let cancelled = false;
+
+    const initGoogleButton = async () => {
+      const api = window.google?.accounts?.id;
+      const container = googleBtnRef.current;
+      if (!api || !container || cancelled) return;
+
+      const { rawNonce, hashedNonce } = await createNoncePair();
+      if (cancelled) return;
+      rawNonceRef.current = rawNonce;
+
+      api.initialize({
+        client_id: googleClientId,
+        nonce: hashedNonce,
+        ux_mode: "popup",
+        callback: handleGoogleCredential,
+      });
+
+      container.innerHTML = "";
+      api.renderButton(container, {
+        theme: theme === "dark" ? "filled_black" : "outline",
+        size: "large",
+        text: "continue_with",
+        shape: "pill",
+        width: Math.min(
+          360,
+          Math.max(
+            240,
+            container.parentElement?.clientWidth ? container.parentElement.clientWidth - 56 : 320,
+          ),
+        ),
+      });
+      setGisReady(true);
+    };
+
+    if (window.google?.accounts?.id) {
+      void initGoogleButton();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://accounts.google.com/gsi/client"]',
+    );
+    const script = existing ?? document.createElement("script");
+    if (!existing) {
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+
+    const onLoad = () => {
+      void initGoogleButton();
+    };
+    const onError = () => {
+      if (!cancelled) setGisReady(false);
+    };
+    script.addEventListener("load", onLoad);
+    script.addEventListener("error", onError);
+
+    return () => {
+      cancelled = true;
+      script.removeEventListener("load", onLoad);
+      script.removeEventListener("error", onError);
+    };
+  }, [googleClientId, handleGoogleCredential, theme]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -150,15 +303,33 @@ function AuthPage() {
               <span className="text-xs text-muted-foreground">or</span>
               <span className="hairline flex-1" />
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full rounded-full"
-              onClick={handleGoogle}
-              disabled={busy}
-            >
-              Continue with Google
-            </Button>
+            <div className="space-y-2">
+              <div
+                ref={googleBtnRef}
+                className={gisReady ? "flex min-h-[42px] justify-center" : "hidden"}
+              />
+              {!gisReady && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full rounded-full"
+                  onClick={handleGoogle}
+                  disabled={busy}
+                >
+                  Continue with Google
+                </Button>
+              )}
+              {gisReady && (
+                <button
+                  type="button"
+                  onClick={handleGoogle}
+                  disabled={busy}
+                  className="block w-full text-center text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  Use standard redirect sign-in instead
+                </button>
+              )}
+            </div>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
