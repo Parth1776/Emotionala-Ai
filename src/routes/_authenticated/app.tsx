@@ -1,4 +1,11 @@
-import { createFileRoute, Link, Outlet, useNavigate, useParams } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  useNavigate,
+  useParams,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
@@ -352,6 +359,9 @@ function AppShell() {
   }
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const isChatRoute = useRouterState({
+    select: (state) => state.location.pathname.startsWith("/app/chat"),
+  });
 
   async function handleSignOut() {
     setMenuOpen(false);
@@ -400,7 +410,12 @@ function AppShell() {
           <ThemeToggle />
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 py-8 lg:px-8">
+        <main
+          className={cn(
+            "min-h-0 flex-1",
+            isChatRoute ? "flex flex-col overflow-hidden" : "overflow-y-auto px-4 py-8 lg:px-8",
+          )}
+        >
           <Outlet />
         </main>
       </div>

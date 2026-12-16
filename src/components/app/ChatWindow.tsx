@@ -178,127 +178,135 @@ export function ChatWindow({ conversationId, userId }: { conversationId: string;
   );
 
   return (
-    <div className="flex h-[calc(100vh-8.5rem)] min-h-[28rem] flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       {safetyMode && (
-        <div className="mb-4 rounded-xl border border-border bg-surface p-4">
-          <div className="flex items-start gap-3">
-            <LifeBuoy className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.7} />
-            <div className="text-sm leading-relaxed">
-              <p className="font-medium text-foreground">This conversation is in safety mode</p>
-              <p className="mt-1 text-muted-foreground">
-                The conversation has shifted to a simpler, safety-focused way of talking. Nothing
-                has been shared with anyone, and nobody is contacted without your permission.
-              </p>
-              <Link
-                to="/app/safety"
-                className="mt-2 inline-block text-sm font-medium text-foreground underline underline-offset-4"
-              >
-                Open your safety centre
-              </Link>
+        <div className="shrink-0 px-4 pt-6 lg:px-8">
+          <div className="mx-auto max-w-3xl rounded-xl border border-border bg-surface p-4">
+            <div className="flex items-start gap-3">
+              <LifeBuoy className="mt-0.5 size-4 shrink-0 text-accent" strokeWidth={1.7} />
+              <div className="text-sm leading-relaxed">
+                <p className="font-medium text-foreground">This conversation is in safety mode</p>
+                <p className="mt-1 text-muted-foreground">
+                  The conversation has shifted to a simpler, safety-focused way of talking. Nothing
+                  has been shared with anyone, and nobody is contacted without your permission.
+                </p>
+                <Link
+                  to="/app/safety"
+                  className="mt-2 inline-block text-sm font-medium text-foreground underline underline-offset-4"
+                >
+                  Open your safety centre
+                </Link>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pr-1">
-        {messages.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
-        {!messages.isLoading && list.length === 0 && !pendingUser && (
-          <div className="fade-rise max-w-lg pt-10">
-            <h2 className="display-heading text-2xl tracking-tight text-foreground">
-              What's on your mind?
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Start wherever you like — a detail, a whole day, or something you can't place yet.
-            </p>
-          </div>
-        )}
-
-        {list.map((message) => (
-          <div
-            key={message.id}
-            className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")}
-          >
-            <div className={cn("max-w-[42rem]", message.role === "user" && "text-right")}>
-              <div
-                className={cn(
-                  "whitespace-pre-wrap text-sm leading-relaxed",
-                  message.role === "user"
-                    ? "inline-block rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-left text-primary-foreground"
-                    : "text-foreground",
-                )}
-              >
-                {message.content}
-              </div>
-              <p className="mt-1.5 text-[11px] text-muted-foreground">
-                {new Date(message.created_at).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-4 lg:px-8">
+        <div className="mx-auto max-w-3xl space-y-6">
+          {messages.isLoading && <p className="text-sm text-muted-foreground">Loading…</p>}
+          {!messages.isLoading && list.length === 0 && !pendingUser && (
+            <div className="fade-rise max-w-lg pt-10">
+              <h2 className="display-heading text-2xl tracking-tight text-foreground">
+                What's on your mind?
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Start wherever you like — a detail, a whole day, or something you can't place yet.
               </p>
-              {message.role === "assistant" && (
-                <MessageFeedback
-                  messageId={message.id}
-                  userId={userId}
-                  existing={feedbackByMessage.get(message.id) ?? null}
-                />
+            </div>
+          )}
+
+          {list.map((message) => (
+            <div
+              key={message.id}
+              className={cn("flex", message.role === "user" ? "justify-end" : "justify-start")}
+            >
+              <div className={cn("max-w-[42rem]", message.role === "user" && "text-right")}>
+                <div
+                  className={cn(
+                    "whitespace-pre-wrap text-sm leading-relaxed",
+                    message.role === "user"
+                      ? "inline-block rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-left text-primary-foreground"
+                      : "text-foreground",
+                  )}
+                >
+                  {message.content}
+                </div>
+                <p className="mt-1.5 text-[11px] text-muted-foreground">
+                  {new Date(message.created_at).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+                {message.role === "assistant" && (
+                  <MessageFeedback
+                    messageId={message.id}
+                    userId={userId}
+                    existing={feedbackByMessage.get(message.id) ?? null}
+                  />
+                )}
+              </div>
+            </div>
+          ))}
+
+          {pendingUser && (
+            <div className="flex justify-end">
+              <div className="inline-block max-w-[42rem] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm leading-relaxed text-primary-foreground opacity-80">
+                {pendingUser}
+              </div>
+            </div>
+          )}
+
+          {send.isPending && (
+            <div className="max-w-[42rem] whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+              {streamed || (
+                <span className="inline-flex items-center gap-1" aria-label="Writing a reply">
+                  <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground" />
+                  <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:150ms]" />
+                  <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:300ms]" />
+                </span>
               )}
             </div>
-          </div>
-        ))}
-
-        {pendingUser && (
-          <div className="flex justify-end">
-            <div className="inline-block max-w-[42rem] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm leading-relaxed text-primary-foreground opacity-80">
-              {pendingUser}
-            </div>
-          </div>
-        )}
-
-        {send.isPending && (
-          <div className="max-w-[42rem] whitespace-pre-wrap text-sm leading-relaxed text-foreground">
-            {streamed || (
-              <span className="inline-flex items-center gap-1" aria-label="Writing a reply">
-                <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground" />
-                <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:150ms]" />
-                <span className="size-1.5 animate-pulse rounded-full bg-muted-foreground [animation-delay:300ms]" />
-              </span>
-            )}
-          </div>
-        )}
-        <div ref={bottomRef} />
-      </div>
-
-      <div className="mt-4 rounded-2xl border border-border bg-surface/70 p-3">
-        <Textarea
-          ref={composerRef}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              submit();
-            }
-          }}
-          placeholder="Write as much or as little as you want…"
-          rows={2}
-          className="min-h-[3rem] resize-none border-0 bg-transparent p-1 text-sm shadow-none focus-visible:ring-0"
-        />
-        <div className="mt-1 flex items-center justify-end">
-          <Button
-            size="sm"
-            onClick={submit}
-            disabled={!draft.trim() || send.isPending}
-            className="rounded-full"
-          >
-            <ArrowUp className="size-4" strokeWidth={2} />
-            Send
-          </Button>
+          )}
+          <div ref={bottomRef} />
         </div>
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-        EmotionalA.ai is an AI system, not a therapist or emergency service. If you are in danger,
-        contact local emergency services or someone you trust.
-      </p>
+
+      <div className="shrink-0 px-4 pt-2 pb-5 lg:px-8">
+        <div className="mx-auto max-w-3xl">
+          <div className="rounded-2xl border border-border bg-surface/70 p-3">
+            <Textarea
+              ref={composerRef}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault();
+                  submit();
+                }
+              }}
+              placeholder="Write as much or as little as you want…"
+              rows={2}
+              className="min-h-[3rem] resize-none border-0 bg-transparent p-1 text-sm shadow-none focus-visible:ring-0"
+            />
+            <div className="mt-1 flex items-center justify-end">
+              <Button
+                size="sm"
+                onClick={submit}
+                disabled={!draft.trim() || send.isPending}
+                className="rounded-full"
+              >
+                <ArrowUp className="size-4" strokeWidth={2} />
+                Send
+              </Button>
+            </div>
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+            EmotionalA.ai is an AI system, not a therapist or emergency service. If you are in
+            danger, contact local emergency services or someone you trust.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

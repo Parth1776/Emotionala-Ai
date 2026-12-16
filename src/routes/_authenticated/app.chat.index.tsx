@@ -38,17 +38,19 @@ function ChatIndex() {
   });
 
   return (
-    <div className="fade-rise max-w-lg pt-10">
-      <h1 className="display-heading text-3xl tracking-tight text-foreground">
-        Start where you are
-      </h1>
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Conversations stay private to your account. You decide what is remembered, and you can
-        correct anything the system gets wrong.
-      </p>
-      <Button className="mt-6" onClick={() => start.mutate()} disabled={start.isPending}>
-        {start.isPending ? "Opening…" : "Start a conversation"}
-      </Button>
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 lg:px-8">
+      <div className="fade-rise max-w-lg pt-10">
+        <h1 className="display-heading text-3xl tracking-tight text-foreground">
+          Start where you are
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Conversations stay private to your account. You decide what is remembered, and you can
+          correct anything the system gets wrong.
+        </p>
+        <Button className="mt-6" onClick={() => start.mutate()} disabled={start.isPending}>
+          {start.isPending ? "Opening…" : "Start a conversation"}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/app/chat")({
 // Conversation history now lives in the app sidebar.
 function ChatLayout() {
   return (
-    <section className="mx-auto min-w-0 max-w-3xl">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col">
       <Outlet />
     </section>
   );
